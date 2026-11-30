@@ -36,8 +36,8 @@ services:
       homepage.description: Fresh RSS
       homepage.widget.type: freshrss
       homepage.widget.url: https://rss.$DOMAIN
-      homepage.widget.username: $HOMEPAGE_USER
-      homepage.widget.password: $HOMEPAGE_PASSWORD
+      homepage.widget.username: "{{HOMEPAGE_VAR_FRESHRSS_USER}}"
+      homepage.widget.password: "{{HOMEPAGE_VAR_FRESHRSS_PASSWORD}}"
     restart: unless-stopped
     networks:
       - proxy

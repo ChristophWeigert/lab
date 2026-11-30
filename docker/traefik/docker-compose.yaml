@@ -51,5 +51,5 @@ services:
       homepage.description: Traefikmanagement
       homepage.widget.type: traefik
       homepage.widget.url: https://traefik.$DOMAIN
-      homepage.widget.username: $HOMEPAGE_USER
-      homepage.widget.password: $HOMEPAGE_PASSWORD
+      homepage.widget.username: "{{HOMEPAGE_VAR_TRAEFIK_USER}}"
+      homepage.widget.password: "{{HOMEPAGE_VAR_TRAEFIK_PASSWORD}}"
