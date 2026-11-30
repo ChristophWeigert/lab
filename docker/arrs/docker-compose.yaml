@@ -61,21 +61,21 @@ services:
       - downloads_completed:/downloads # completed directory for downloads. this contains the category directories
       - downloads_incompleted:/incomplete-downloads # "temp" directory for downloads
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.sabnzbd.entryPoints=websecure"
-      - "traefik.http.routers.sabnzbd.tls.certResolver=production"
-      - "traefik.http.routers.sabnzbd.rule=Host(`sabnzbd.$DOMAIN`)"
-      - "traefik.http.routers.sabnzbd.tls.domains[0].main=$DOMAIN"
-      - "traefik.http.routers.sabnzbd.tls.domains[0].sans=*.$DOMAIN"
-      - "traefik.http.routers.sabnzbd.tls=true"
-      - "traefik.docker.network=proxy"
-      - "homepage.group=Media"
-      - "homepage.name=SABnzbd"
-      - "homepage.icon=sabnzbd"
-      - "homepage.href=https://sabnzbd.$DOMAIN"
-      - "homepage.widget.type=sabnzbd"
-      - "homepage.widget.url=https://sabnzbd.$DOMAIN"
-      - "homepage.widget.key={{HOMEPAGE_VAR_SABNZBD_KEY}}"
+      traefik.enable: "true"
+      traefik.http.routers.sabnzbd.entryPoints: "websecure"
+      traefik.http.routers.sabnzbd.tls.certResolver: "production"
+      traefik.http.routers.sabnzbd.rule: "Host(`sabnzbd.$DOMAIN`)"
+      traefik.http.routers.sabnzbd.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.sabnzbd.tls.domains[0].sans: "*.$DOMAIN"
+      traefik.http.routers.sabnzbd.tls: "true"
+      traefik.docker.network: "proxy"
+      homepage.group: Media
+      homepage.name: SABnzbd
+      homepage.icon: sabnzbd
+      homepage.href: https://sabnzbd.$DOMAIN
+      homepage.widget.type: sabnzbd
+      homepage.widget.url: https://sabnzbd.$DOMAIN
+      homepage.widget.key: "{{HOMEPAGE_VAR_SABNZBD_KEY}}"
 
   seerr:
     networks: [ arrs, proxy ]
@@ -88,22 +88,22 @@ services:
       - PUID=1000
       - PGID=1000
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
-      - "traefik.http.routers.seerr.entryPoints=websecure"
-      - "traefik.http.routers.seerr.tls.certResolver=production"
-      - "traefik.http.routers.seerr.rule=Host(`request.$DOMAIN`)"
-      - "traefik.http.routers.seerr.tls.domains[0].main=$DOMAIN"
-      - "traefik.http.routers.seerr.tls.domains[0].sans=*.$DOMAIN"
-      - "traefik.http.routers.seerr.tls=true"
-      - "homepage.group=Media"
-      - "homepage.name=Seerr"
-      - "homepage.icon=seerr"
-      - "homepage.href=https://request.$DOMAIN"
-      - "homepage.widget.type=seerr"
-      - "homepage.widget.url=https://request.$DOMAIN"
-      - "homepage.widget.key={{HOMEPAGE_VAR_SEERR_KEY}}"
-      - "homepage.widget.fields=[\"pending\",\"available\",\"processing\"]"
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.seerr.entryPoints: "websecure"
+      traefik.http.routers.seerr.tls.certResolver: "production"
+      traefik.http.routers.seerr.rule: "Host(`request.$DOMAIN`)"
+      traefik.http.routers.seerr.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.seerr.tls.domains[0].sans: "*.$DOMAIN"
+      traefik.http.routers.seerr.tls: "true"
+      homepage.group: Media
+      homepage.name: Seerr
+      homepage.icon: seerr
+      homepage.href: https://request.$DOMAIN
+      homepage.widget.type: seerr
+      homepage.widget.url: https://request.$DOMAIN
+      homepage.widget.key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
+      homepage.widget.fields: '["pending","available","processing"]'
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/status || exit 1
       start_period: 20s
@@ -129,20 +129,20 @@ services:
       - media_tv:/tv
       - downloads_completed:/downloads
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
-      - "traefik.http.routers.sonarr.entryPoints=websecure"
-      - "traefik.http.routers.sonarr.tls.certResolver=production"
-      - "traefik.http.routers.sonarr.rule=Host(`sonarr.$DOMAIN`)"
-      - "traefik.http.routers.sonarr.tls.domains[0].main=$DOMAIN"
-      - "traefik.http.routers.sonarr.tls.domains[0].sans=*.$DOMAIN"
-      - "homepage.group=Media"
-      - "homepage.name=Sonarr"
-      - "homepage.icon=sonarr"
-      - "homepage.href=https://sonarr.$DOMAIN"
-      - "homepage.widget.type=sonarr"
-      - "homepage.widget.url=https://sonarr.$DOMAIN"
-      - "homepage.widget.key={{HOMEPAGE_VAR_SONARR_KEY}}"
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.sonarr.entryPoints: "websecure"
+      traefik.http.routers.sonarr.tls.certResolver: "production"
+      traefik.http.routers.sonarr.rule: "Host(`sonarr.$DOMAIN`)"
+      traefik.http.routers.sonarr.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.sonarr.tls.domains[0].sans: "*.$DOMAIN"
+      homepage.group: Media
+      homepage.name: Sonarr
+      homepage.icon: sonarr
+      homepage.href: https://sonarr.$DOMAIN
+      homepage.widget.type: sonarr
+      homepage.widget.url: https://sonarr.$DOMAIN
+      homepage.widget.key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
 
   bazarr:
     networks: [ arrs, proxy ]
@@ -160,20 +160,20 @@ services:
       - media_books:/media/books
       - media_music:/media/music
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
-      - "traefik.http.routers.bazarr.entryPoints=websecure"
-      - "traefik.http.routers.bazarr.tls.certResolver=production"
-      - "traefik.http.routers.bazarr.rule=Host(`bazarr.$DOMAIN`)"
-      - "traefik.http.routers.bazarr.tls.domains[0].main=$DOMAIN"
-      - "traefik.http.routers.bazarr.tls.domains[0].sans=*.$DOMAIN"
-      - "homepage.group=Media"
-      - "homepage.name=Bazarr"
-      - "homepage.icon=bazarr"
-      - "homepage.href=https://bazarr.$DOMAIN"
-      - "homepage.widget.type=bazarr"
-      - "homepage.widget.url=https://bazarr.$DOMAIN"
-      - "homepage.widget.key={{HOMEPAGE_VAR_BAZARR_KEY}}"
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.bazarr.entryPoints: "websecure"
+      traefik.http.routers.bazarr.tls.certResolver: "production"
+      traefik.http.routers.bazarr.rule: "Host(`bazarr.$DOMAIN`)"
+      traefik.http.routers.bazarr.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.bazarr.tls.domains[0].sans: "*.$DOMAIN"
+      homepage.group: Media
+      homepage.name: Bazarr
+      homepage.icon: bazarr
+      homepage.href: https://bazarr.$DOMAIN
+      homepage.widget.type: bazarr
+      homepage.widget.url: https://bazarr.$DOMAIN
+      homepage.widget.key: "{{HOMEPAGE_VAR_BAZARR_KEY}}"
   
   readarr:
     networks: [ arrs, proxy ]
@@ -189,20 +189,20 @@ services:
       - media_books:/books
       - downloads_completed:/downloads
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
-      - "traefik.http.routers.readarr.entryPoints=websecure"
-      - "traefik.http.routers.readarr.tls.certResolver=production"
-      - "traefik.http.routers.readarr.rule=Host(`readarr.$DOMAIN`)"
-      - "traefik.http.routers.readarr.tls.domains[0].main=$DOMAIN"
-      - "traefik.http.routers.readarr.tls.domains[0].sans=*.$DOMAIN"
-      - "homepage.group=Media"
-      - "homepage.name=Readarr"
-      - "homepage.icon=readarr"
-      - "homepage.href=https://readarr.$DOMAIN"
-      - "homepage.widget.type=readarr"
-      - "homepage.widget.url=https://readarr.$DOMAIN"
-      - "homepage.widget.key={{HOMEPAGE_VAR_READARR_KEY}}"
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.readarr.entryPoints: "websecure"
+      traefik.http.routers.readarr.tls.certResolver: "production"
+      traefik.http.routers.readarr.rule: "Host(`readarr.$DOMAIN`)"
+      traefik.http.routers.readarr.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.readarr.tls.domains[0].sans: "*.$DOMAIN"
+      homepage.group: Media
+      homepage.name: Readarr
+      homepage.icon: readarr
+      homepage.href: https://readarr.$DOMAIN
+      homepage.widget.type: readarr
+      homepage.widget.url: https://readarr.$DOMAIN
+      homepage.widget.key: "{{HOMEPAGE_VAR_READARR_KEY}}"
   
   lidarr:
     networks: [ arrs, proxy ]
@@ -218,20 +218,20 @@ services:
       - media_music:/music
       - downloads_completed:/downloads
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
-      - "traefik.http.routers.lidarr.entryPoints=websecure"
-      - "traefik.http.routers.lidarr.tls.certResolver=production"
-      - "traefik.http.routers.lidarr.rule=Host(`lidarr.$DOMAIN`)"
-      - "traefik.http.routers.lidarr.tls.domains[0].main=$DOMAIN"
-      - "traefik.http.routers.lidarr.tls.domains[0].sans=*.$DOMAIN"
-      - "homepage.group=Media"
-      - "homepage.name=Lidarr"
-      - "homepage.icon=lidarr"
-      - "homepage.href=https://lidarr.$DOMAIN"
-      - "homepage.widget.type=lidarr"
-      - "homepage.widget.url=https://lidarr.$DOMAIN"
-      - "homepage.widget.key={{HOMEPAGE_VAR_LIDARR_KEY}}"
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.lidarr.entryPoints: "websecure"
+      traefik.http.routers.lidarr.tls.certResolver: "production"
+      traefik.http.routers.lidarr.rule: "Host(`lidarr.$DOMAIN`)"
+      traefik.http.routers.lidarr.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.lidarr.tls.domains[0].sans: "*.$DOMAIN"
+      homepage.group: Media
+      homepage.name: Lidarr
+      homepage.icon: lidarr
+      homepage.href: https://lidarr.$DOMAIN
+      homepage.widget.type: lidarr
+      homepage.widget.url: https://lidarr.$DOMAIN
+      homepage.widget.key: "{{HOMEPAGE_VAR_LIDARR_KEY}}"
   
   radarr:
     networks: [ arrs, proxy ]
@@ -247,20 +247,20 @@ services:
       - media_movies:/movies
       - downloads_completed:/downloads
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
-      - "traefik.http.routers.radarr.entryPoints=websecure"
-      - "traefik.http.routers.radarr.tls.certResolver=production"
-      - "traefik.http.routers.radarr.rule=Host(`radarr.$DOMAIN`)"
-      - "traefik.http.routers.radarr.tls.domains[0].main=$DOMAIN"
-      - "traefik.http.routers.radarr.tls.domains[0].sans=*.$DOMAIN"
-      - "homepage.group=Media"
-      - "homepage.name=Radarr"
-      - "homepage.icon=radarr"
-      - "homepage.href=https://radarr.$DOMAIN"
-      - "homepage.widget.type=radarr"
-      - "homepage.widget.url=https://radarr.$DOMAIN"
-      - "homepage.widget.key={{HOMEPAGE_VAR_RADARR_KEY}}"
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.radarr.entryPoints: "websecure"
+      traefik.http.routers.radarr.tls.certResolver: "production"
+      traefik.http.routers.radarr.rule: "Host(`radarr.$DOMAIN`)"
+      traefik.http.routers.radarr.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.radarr.tls.domains[0].sans: "*.$DOMAIN"
+      homepage.group: Media
+      homepage.name: Radarr
+      homepage.icon: radarr
+      homepage.href: https://radarr.$DOMAIN
+      homepage.widget.type: radarr
+      homepage.widget.url: https://radarr.$DOMAIN
+      homepage.widget.key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
   
   prowlarr:
     networks: [ arrs, proxy ]
@@ -274,20 +274,20 @@ services:
     volumes:
       - prowlarr:/config
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
-      - "traefik.http.routers.prowlarr.entryPoints=websecure"
-      - "traefik.http.routers.prowlarr.tls.certResolver=production"
-      - "traefik.http.routers.prowlarr.rule=Host(`prowlarr.$DOMAIN`)"
-      - "traefik.http.routers.prowlarr.tls.domains[0].main=$DOMAIN"
-      - "traefik.http.routers.prowlarr.tls.domains[0].sans=*.$DOMAIN"
-      - "homepage.group=Media"
-      - "homepage.name=Prowlarr"
-      - "homepage.icon=prowlarr"
-      - "homepage.href=https://prowlarr.$DOMAIN"
-      - "homepage.widget.type=prowlarr"
-      - "homepage.widget.url=https://prowlarr.$DOMAIN"
-      - "homepage.widget.key={{HOMEPAGE_VAR_PROWLARR_KEY}}"
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.prowlarr.entryPoints: "websecure"
+      traefik.http.routers.prowlarr.tls.certResolver: "production"
+      traefik.http.routers.prowlarr.rule: "Host(`prowlarr.$DOMAIN`)"
+      traefik.http.routers.prowlarr.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.prowlarr.tls.domains[0].sans: "*.$DOMAIN"
+      homepage.group: Media
+      homepage.name: Prowlarr
+      homepage.icon: prowlarr
+      homepage.href: https://prowlarr.$DOMAIN
+      homepage.widget.type: prowlarr
+      homepage.widget.url: https://prowlarr.$DOMAIN
+      homepage.widget.key: "{{HOMEPAGE_VAR_PROWLARR_KEY}}"
 
   umlautadaptarr:
     networks: [ arrs, proxy ]
@@ -330,13 +330,13 @@ services:
       - downloads_completed:/downloads
       - downloads_incompleted:/incomplete-downloads
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
-      - "traefik.http.routers.mediathekarr.entryPoints=websecure"
-      - "traefik.http.routers.mediathekarr.tls.certResolver=production"
-      - "traefik.http.routers.mediathekarr.rule=Host(`mediathekarr.$DOMAIN`)"
-      - "traefik.http.routers.mediathekarr.tls.domains[0].main=$DOMAIN"
-      - "traefik.http.routers.mediathekarr.tls.domains[0].sans=*.$DOMAIN"
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.mediathekarr.entryPoints: "websecure"
+      traefik.http.routers.mediathekarr.tls.certResolver: "production"
+      traefik.http.routers.mediathekarr.rule: "Host(`mediathekarr.$DOMAIN`)"
+      traefik.http.routers.mediathekarr.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.mediathekarr.tls.domains[0].sans: "*.$DOMAIN"
 
   configarr:
     networks: [ arrs, proxy ]
