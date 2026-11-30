@@ -30,13 +30,13 @@ services:
       - cli_proxy_api_auths:/root/.cli-proxy-api
       - cli_proxy_api_logs:/CLIProxyAPI/logs
     labels:
-        - "traefik.enable=true"
-        - "traefik.docker.network=proxy"
-        - "traefik.http.routers.cli-proxy-api.entryPoints=websecure"
-        - "traefik.http.routers.cli-proxy-api.tls.certResolver=production"
-        - "traefik.http.routers.cli-proxy-api.rule=Host(`cliproxy.$DOMAIN`)"
-        - "traefik.http.services.cli-proxy-api.loadbalancer.server.port=8317"
-        - "traefik.http.routers.cli-proxy-api.tls.domains[0].main=$DOMAIN"
-        - "traefik.http.routers.cli-proxy-api.tls.domains[0].sans=*.$DOMAIN"
-        - "traefik.http.routers.cli-proxy-api.tls=true"
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.cli-proxy-api.entryPoints: "websecure"
+      traefik.http.routers.cli-proxy-api.tls.certResolver: "production"
+      traefik.http.routers.cli-proxy-api.rule: "Host(`cliproxy.$DOMAIN`)"
+      traefik.http.services.cli-proxy-api.loadbalancer.server.port: "8317"
+      traefik.http.routers.cli-proxy-api.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.cli-proxy-api.tls.domains[0].sans: "*.$DOMAIN"
+      traefik.http.routers.cli-proxy-api.tls: "true"
     restart: unless-stopped

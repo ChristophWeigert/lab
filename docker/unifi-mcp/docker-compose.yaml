@@ -25,13 +25,13 @@ services:
       - UNIFI_MCP_HTTP_AUTH_TOKEN=${UNIFI_MCP_HTTP_AUTH_TOKEN}
       - TZ=Europe/Berlin
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
-      - "traefik.http.routers.unifi-mcp.entryPoints=websecure"
-      - "traefik.http.routers.unifi-mcp.tls.certResolver=production"
-      - "traefik.http.routers.unifi-mcp.rule=Host(`unifi-mcp.$DOMAIN`)"
-      - "traefik.http.services.unifi-mcp.loadbalancer.server.port=3000"
-      - "traefik.http.routers.unifi-mcp.tls.domains[0].main=$DOMAIN"
-      - "traefik.http.routers.unifi-mcp.tls.domains[0].sans=*.$DOMAIN"
-      - "traefik.http.routers.unifi-mcp.tls=true"
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.unifi-mcp.entryPoints: "websecure"
+      traefik.http.routers.unifi-mcp.tls.certResolver: "production"
+      traefik.http.routers.unifi-mcp.rule: "Host(`unifi-mcp.$DOMAIN`)"
+      traefik.http.services.unifi-mcp.loadbalancer.server.port: "3000"
+      traefik.http.routers.unifi-mcp.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.unifi-mcp.tls.domains[0].sans: "*.$DOMAIN"
+      traefik.http.routers.unifi-mcp.tls: "true"
     restart: unless-stopped

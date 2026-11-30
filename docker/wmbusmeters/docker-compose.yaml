@@ -9,7 +9,7 @@ services:
     privileged: true
     restart: always
     labels:
-      - autoheal=true
+      autoheal: "true"
     healthcheck:
       # wmbusmeters keeps running without a dongle, so check the serial port is open
       test: ['CMD-SHELL', 'ls -l /proc/[0-9]*/fd 2>/dev/null | grep -q ttyACM']

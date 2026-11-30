@@ -56,14 +56,14 @@ services:
     command: ['bin/rails', 'server', '-p', '3000', '-b', '::']
     restart: on-failure
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.dawarich.entryPoints=websecure"
-      - "traefik.http.routers.dawarich.tls.certResolver=production"
-      - "traefik.http.routers.dawarich.rule=Host(`dawarich.$DOMAIN`)"
-      - "traefik.http.routers.dawarich.tls.domains[0].main=$DOMAIN"
-      - "traefik.http.routers.dawarich.tls.domains[0].sans=*.$DOMAIN"
-      - "traefik.http.services.dawarich.loadbalancer.server.port=3000"
-      - "traefik.docker.network=proxy"
+      traefik.enable: "true"
+      traefik.http.routers.dawarich.entryPoints: "websecure"
+      traefik.http.routers.dawarich.tls.certResolver: "production"
+      traefik.http.routers.dawarich.rule: "Host(`dawarich.$DOMAIN`)"
+      traefik.http.routers.dawarich.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.dawarich.tls.domains[0].sans: "*.$DOMAIN"
+      traefik.http.services.dawarich.loadbalancer.server.port: "3000"
+      traefik.docker.network: "proxy"
     environment:
       RAILS_ENV: production
       REDIS_URL: redis://dawarich_redis:6379
