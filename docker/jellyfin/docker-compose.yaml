@@ -50,8 +50,8 @@ services:
       homepage.widget.url: https://jellyfin.$DOMAIN
       homepage.widget.key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
       homepage.widget.version: 2
-      homepage.widget.enableBlocks: true
-      homepage.widget.enableNowPlaying: true
-      homepage.widget.enableUser: true
-      homepage.widget.showEpisodeNumber: true
-      homepage.widget.expandOneStreamToTwoRows: false
+      homepage.widget.enableBlocks: "true"
+      homepage.widget.enableNowPlaying: "true"
+      homepage.widget.enableUser: "true"
+      homepage.widget.showEpisodeNumber: "true"
+      homepage.widget.expandOneStreamToTwoRows: "false"
