@@ -54,3 +54,12 @@ services:
       traefik.http.routers.mealie.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.mealie.tls.domains[0].sans: "*.$DOMAIN"
       traefik.docker.network: "proxy"
+      homepage.group: Services
+      homepage.name: Mealie
+      homepage.icon: mealie
+      homepage.href: https://mealie.$DOMAIN
+      homepage.widget.type: mealie
+      homepage.widget.url: https://mealie.$DOMAIN
+      homepage.widget.key: $HOMEPAGE_KEY
+      homepage.widget.version: 2
+      homepage.widget.fields: '["recipes"]'

@@ -27,6 +27,14 @@ services:
       - "traefik.http.services.frontend.loadbalancer.server.port=9443"
       - "traefik.http.services.frontend.loadbalancer.server.scheme=https"
       - "traefik.docker.network=proxy"
+      - "homepage.group=Services"
+      - "homepage.name=Portainer"
+      - "homepage.icon=portainer"
+      - "homepage.href=https://portainer.local.weigert.cc"
+      - "homepage.widget.type=portainer"
+      - "homepage.widget.url=https://portainer.local.weigert.cc"
+      - "homepage.widget.env=3"
+      - "homepage.widget.key=$HOMEPAGE_KEY"
 
 volumes:
   data:

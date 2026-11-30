@@ -67,6 +67,13 @@ services:
       - "traefik.http.routers.sabnzbd.rule=Host(`sabnzbd.$DOMAIN`)"
       - "traefik.http.routers.sabnzbd.tls.domains[0].main=$DOMAIN"
       - "traefik.http.routers.sabnzbd.tls.domains[0].sans=*.$DOMAIN"
+      - "homepage.group=Media"
+      - "homepage.name=SABnzbd"
+      - "homepage.icon=sabnzbd"
+      - "homepage.href=https://sabnzbd.$DOMAIN"
+      - "homepage.widget.type=sabnzbd"
+      - "homepage.widget.url=https://sabnzbd.$DOMAIN"
+      - "homepage.widget.key=$SABNZBD_APIKEY"
       - "traefik.http.routers.sabnzbd.tls=true"
       - "traefik.docker.network=proxy"
 
@@ -88,6 +95,14 @@ services:
       - "traefik.http.routers.seerr.rule=Host(`request.$DOMAIN`)"
       - "traefik.http.routers.seerr.tls.domains[0].main=$DOMAIN"
       - "traefik.http.routers.seerr.tls.domains[0].sans=*.$DOMAIN"
+      - "homepage.group=Media"
+      - "homepage.name=Seerr"
+      - "homepage.icon=seerr"
+      - "homepage.href=https://request.$DOMAIN"
+      - "homepage.widget.type=seerr"
+      - "homepage.widget.url=https://request.$DOMAIN"
+      - "homepage.widget.key=$SEERR_APIKEY"
+      - "homepage.widget.fields=[\"pending\",\"available\",\"processing\"]"
       - "traefik.http.routers.seerr.tls=true"
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/status || exit 1
@@ -121,6 +136,13 @@ services:
       - "traefik.http.routers.sonarr.rule=Host(`sonarr.$DOMAIN`)"
       - "traefik.http.routers.sonarr.tls.domains[0].main=$DOMAIN"
       - "traefik.http.routers.sonarr.tls.domains[0].sans=*.$DOMAIN"
+      - "homepage.group=Media"
+      - "homepage.name=Sonarr"
+      - "homepage.icon=sonarr"
+      - "homepage.href=https://sonarr.$DOMAIN"
+      - "homepage.widget.type=sonarr"
+      - "homepage.widget.url=https://sonarr.$DOMAIN"
+      - "homepage.widget.key=$SONARR_APIKEY"
 
   bazarr:
     networks: [ arrs, proxy ]
@@ -145,6 +167,13 @@ services:
       - "traefik.http.routers.bazarr.rule=Host(`bazarr.$DOMAIN`)"
       - "traefik.http.routers.bazarr.tls.domains[0].main=$DOMAIN"
       - "traefik.http.routers.bazarr.tls.domains[0].sans=*.$DOMAIN"
+      - "homepage.group=Media"
+      - "homepage.name=Bazarr"
+      - "homepage.icon=bazarr"
+      - "homepage.href=https://bazarr.$DOMAIN"
+      - "homepage.widget.type=bazarr"
+      - "homepage.widget.url=https://bazarr.$DOMAIN"
+      - "homepage.widget.key=$BAZARR_APIKEY"
   
   readarr:
     networks: [ arrs, proxy ]
@@ -167,6 +196,13 @@ services:
       - "traefik.http.routers.readarr.rule=Host(`readarr.$DOMAIN`)"
       - "traefik.http.routers.readarr.tls.domains[0].main=$DOMAIN"
       - "traefik.http.routers.readarr.tls.domains[0].sans=*.$DOMAIN"
+      - "homepage.group=Media"
+      - "homepage.name=Readarr"
+      - "homepage.icon=readarr"
+      - "homepage.href=https://readarr.$DOMAIN"
+      - "homepage.widget.type=readarr"
+      - "homepage.widget.url=https://readarr.$DOMAIN"
+      - "homepage.widget.key=$READARR_APIKEY"
   
   lidarr:
     networks: [ arrs, proxy ]
@@ -189,6 +225,13 @@ services:
       - "traefik.http.routers.lidarr.rule=Host(`lidarr.$DOMAIN`)"
       - "traefik.http.routers.lidarr.tls.domains[0].main=$DOMAIN"
       - "traefik.http.routers.lidarr.tls.domains[0].sans=*.$DOMAIN"
+      - "homepage.group=Media"
+      - "homepage.name=Lidarr"
+      - "homepage.icon=lidarr"
+      - "homepage.href=https://lidarr.$DOMAIN"
+      - "homepage.widget.type=lidarr"
+      - "homepage.widget.url=https://lidarr.$DOMAIN"
+      - "homepage.widget.key=$LIDARR_APIKEY"
   
   radarr:
     networks: [ arrs, proxy ]
@@ -211,6 +254,13 @@ services:
       - "traefik.http.routers.radarr.rule=Host(`radarr.$DOMAIN`)"
       - "traefik.http.routers.radarr.tls.domains[0].main=$DOMAIN"
       - "traefik.http.routers.radarr.tls.domains[0].sans=*.$DOMAIN"
+      - "homepage.group=Media"
+      - "homepage.name=Radarr"
+      - "homepage.icon=radarr"
+      - "homepage.href=https://radarr.$DOMAIN"
+      - "homepage.widget.type=radarr"
+      - "homepage.widget.url=https://radarr.$DOMAIN"
+      - "homepage.widget.key=$RADARR_APIKEY"
   
   prowlarr:
     networks: [ arrs, proxy ]
@@ -231,6 +281,13 @@ services:
       - "traefik.http.routers.prowlarr.rule=Host(`prowlarr.$DOMAIN`)"
       - "traefik.http.routers.prowlarr.tls.domains[0].main=$DOMAIN"
       - "traefik.http.routers.prowlarr.tls.domains[0].sans=*.$DOMAIN"
+      - "homepage.group=Media"
+      - "homepage.name=Prowlarr"
+      - "homepage.icon=prowlarr"
+      - "homepage.href=https://prowlarr.$DOMAIN"
+      - "homepage.widget.type=prowlarr"
+      - "homepage.widget.url=https://prowlarr.$DOMAIN"
+      - "homepage.widget.key=$PROWLARR_APIKEY"
 
   umlautadaptarr:
     networks: [ arrs, proxy ]

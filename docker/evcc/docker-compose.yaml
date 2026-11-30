@@ -30,4 +30,10 @@ services:
         - "traefik.http.routers.evcc.tls.domains[0].main=$DOMAIN"
         - "traefik.http.routers.evcc.tls.domains[0].sans=*.$DOMAIN"
         - "traefik.http.routers.evcc.tls=true"
+        - "homepage.group=Services"
+        - "homepage.name=EVCC"
+        - "homepage.icon=evcc"
+        - "homepage.href=https://evcc.$DOMAIN"
+        - "homepage.widget.type=evcc"
+        - "homepage.widget.url=https://evcc.$DOMAIN"
     restart: unless-stopped
