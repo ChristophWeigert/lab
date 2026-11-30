@@ -60,6 +60,6 @@ services:
       homepage.href: https://mealie.$DOMAIN
       homepage.widget.type: mealie
       homepage.widget.url: https://mealie.$DOMAIN
-      homepage.widget.key: $HOMEPAGE_KEY
+      homepage.widget.key: "{{HOMEPAGE_VAR_MEALIE_KEY}}"
       homepage.widget.version: 2
       homepage.widget.fields: '["recipes"]'

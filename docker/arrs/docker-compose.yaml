@@ -67,15 +67,15 @@ services:
       - "traefik.http.routers.sabnzbd.rule=Host(`sabnzbd.$DOMAIN`)"
       - "traefik.http.routers.sabnzbd.tls.domains[0].main=$DOMAIN"
       - "traefik.http.routers.sabnzbd.tls.domains[0].sans=*.$DOMAIN"
+      - "traefik.http.routers.sabnzbd.tls=true"
+      - "traefik.docker.network=proxy"
       - "homepage.group=Media"
       - "homepage.name=SABnzbd"
       - "homepage.icon=sabnzbd"
       - "homepage.href=https://sabnzbd.$DOMAIN"
       - "homepage.widget.type=sabnzbd"
       - "homepage.widget.url=https://sabnzbd.$DOMAIN"
-      - "homepage.widget.key=$SABNZBD_APIKEY"
-      - "traefik.http.routers.sabnzbd.tls=true"
-      - "traefik.docker.network=proxy"
+      - "homepage.widget.key={{HOMEPAGE_VAR_SABNZBD_KEY}}"
 
   seerr:
     networks: [ arrs, proxy ]
@@ -95,15 +95,15 @@ services:
       - "traefik.http.routers.seerr.rule=Host(`request.$DOMAIN`)"
       - "traefik.http.routers.seerr.tls.domains[0].main=$DOMAIN"
       - "traefik.http.routers.seerr.tls.domains[0].sans=*.$DOMAIN"
+      - "traefik.http.routers.seerr.tls=true"
       - "homepage.group=Media"
       - "homepage.name=Seerr"
       - "homepage.icon=seerr"
       - "homepage.href=https://request.$DOMAIN"
       - "homepage.widget.type=seerr"
       - "homepage.widget.url=https://request.$DOMAIN"
-      - "homepage.widget.key=$SEERR_APIKEY"
+      - "homepage.widget.key={{HOMEPAGE_VAR_SEERR_KEY}}"
       - "homepage.widget.fields=[\"pending\",\"available\",\"processing\"]"
-      - "traefik.http.routers.seerr.tls=true"
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/status || exit 1
       start_period: 20s
@@ -142,7 +142,7 @@ services:
       - "homepage.href=https://sonarr.$DOMAIN"
       - "homepage.widget.type=sonarr"
       - "homepage.widget.url=https://sonarr.$DOMAIN"
-      - "homepage.widget.key=$SONARR_APIKEY"
+      - "homepage.widget.key={{HOMEPAGE_VAR_SONARR_KEY}}"
 
   bazarr:
     networks: [ arrs, proxy ]
@@ -173,7 +173,7 @@ services:
       - "homepage.href=https://bazarr.$DOMAIN"
       - "homepage.widget.type=bazarr"
       - "homepage.widget.url=https://bazarr.$DOMAIN"
-      - "homepage.widget.key=$BAZARR_APIKEY"
+      - "homepage.widget.key={{HOMEPAGE_VAR_BAZARR_KEY}}"
   
   readarr:
     networks: [ arrs, proxy ]
@@ -202,7 +202,7 @@ services:
       - "homepage.href=https://readarr.$DOMAIN"
       - "homepage.widget.type=readarr"
       - "homepage.widget.url=https://readarr.$DOMAIN"
-      - "homepage.widget.key=$READARR_APIKEY"
+      - "homepage.widget.key={{HOMEPAGE_VAR_READARR_KEY}}"
   
   lidarr:
     networks: [ arrs, proxy ]
@@ -231,7 +231,7 @@ services:
       - "homepage.href=https://lidarr.$DOMAIN"
       - "homepage.widget.type=lidarr"
       - "homepage.widget.url=https://lidarr.$DOMAIN"
-      - "homepage.widget.key=$LIDARR_APIKEY"
+      - "homepage.widget.key={{HOMEPAGE_VAR_LIDARR_KEY}}"
   
   radarr:
     networks: [ arrs, proxy ]
@@ -260,7 +260,7 @@ services:
       - "homepage.href=https://radarr.$DOMAIN"
       - "homepage.widget.type=radarr"
       - "homepage.widget.url=https://radarr.$DOMAIN"
-      - "homepage.widget.key=$RADARR_APIKEY"
+      - "homepage.widget.key={{HOMEPAGE_VAR_RADARR_KEY}}"
   
   prowlarr:
     networks: [ arrs, proxy ]
@@ -287,7 +287,7 @@ services:
       - "homepage.href=https://prowlarr.$DOMAIN"
       - "homepage.widget.type=prowlarr"
       - "homepage.widget.url=https://prowlarr.$DOMAIN"
-      - "homepage.widget.key=$PROWLARR_APIKEY"
+      - "homepage.widget.key={{HOMEPAGE_VAR_PROWLARR_KEY}}"
 
   umlautadaptarr:
     networks: [ arrs, proxy ]

@@ -57,7 +57,7 @@ services:
       homepage.href: https://authentik.$DOMAIN
       homepage.widget.type: authentik
       homepage.widget.url: https://authentik.$DOMAIN
-      homepage.widget.key: $HOMEPAGE_KEY
+      homepage.widget.key: "{{HOMEPAGE_VAR_AUTHENTIK_KEY}}"
       homepage.widget.version: 2
     volumes:
       - media:/media

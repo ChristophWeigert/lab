@@ -34,7 +34,7 @@ services:
       - "homepage.widget.type=portainer"
       - "homepage.widget.url=https://portainer.local.weigert.cc"
       - "homepage.widget.env=3"
-      - "homepage.widget.key=$HOMEPAGE_KEY"
+      - "homepage.widget.key={{HOMEPAGE_VAR_PORTAINER_KEY}}"
 
 volumes:
   data:
