@@ -15,12 +15,12 @@ services:
       - esphome_data:/config
       - /etc/localtime:/etc/localtime:ro
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
-      - "traefik.http.routers.esphome.entryPoints=websecure"
-      - "traefik.http.routers.esphome.tls.certResolver=production"
-      - "traefik.http.routers.esphome.rule=Host(`esphome.$DOMAIN`)"
-      - "traefik.http.routers.esphome.tls.domains[0].main=$DOMAIN"
-      - "traefik.http.routers.esphome.tls.domains[0].sans=*.$DOMAIN"
-      - "traefik.http.routers.esphome.tls=true"
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.esphome.entryPoints: "websecure"
+      traefik.http.routers.esphome.tls.certResolver: "production"
+      traefik.http.routers.esphome.rule: "Host(`esphome.$DOMAIN`)"
+      traefik.http.routers.esphome.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.esphome.tls.domains[0].sans: "*.$DOMAIN"
+      traefik.http.routers.esphome.tls: "true"
     restart: unless-stopped

@@ -34,11 +34,24 @@ services:
     restart: always
     networks: [ proxy ]
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.jellyfin.entryPoints=websecure"
-      - "traefik.http.routers.jellyfin.tls.certResolver=production"
-      - "traefik.http.routers.jellyfin.rule=Host(`jellyfin.$DOMAIN`)"
-      - "traefik.http.routers.jellyfin.tls.domains[0].main=$DOMAIN"
-      - "traefik.http.routers.jellyfin.tls.domains[0].sans=*.$DOMAIN"
-      - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
-      - "traefik.docker.network=proxy"
+      traefik.enable: "true"
+      traefik.http.routers.jellyfin.entryPoints: "websecure"
+      traefik.http.routers.jellyfin.tls.certResolver: "production"
+      traefik.http.routers.jellyfin.rule: "Host(`jellyfin.$DOMAIN`)"
+      traefik.http.routers.jellyfin.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.jellyfin.tls.domains[0].sans: "*.$DOMAIN"
+      traefik.http.services.jellyfin.loadbalancer.server.port: "8096"
+      traefik.docker.network: "proxy"
+      homepage.group: Media
+      homepage.name: Jellyfin
+      homepage.icon: jellyfin
+      homepage.href: https://jellyfin.$DOMAIN
+      homepage.widget.type: jellyfin
+      homepage.widget.url: https://jellyfin.$DOMAIN
+      homepage.widget.key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+      homepage.widget.version: 2
+      homepage.widget.enableBlocks: "true"
+      homepage.widget.enableNowPlaying: "true"
+      homepage.widget.enableUser: "true"
+      homepage.widget.showEpisodeNumber: "true"
+      homepage.widget.expandOneStreamToTwoRows: "false"

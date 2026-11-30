@@ -46,7 +46,7 @@ services:
       homepage.widget.type: immich
       homepage.widget.version: 2
       homepage.widget.url: https://$HOST
-      homepage.widget.key: $HOMEPAGE_KEY
+      homepage.widget.key: "{{HOMEPAGE_VAR_IMMICH_KEY}}"
     healthcheck:
       disable: false
 

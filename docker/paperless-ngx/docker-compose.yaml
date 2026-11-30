@@ -63,8 +63,8 @@ services:
       homepage.description: paperless-ngx
       homepage.widget.type: paperlessngx
       homepage.widget.url: https://paperless-ngx.$DOMAIN
-      homepage.widget.username: $HOMEPAGE_USERNAME
-      homepage.widget.password: $HOMEPAGE_PASSWORD
+      homepage.widget.username: "{{HOMEPAGE_VAR_PAPERLESS_USER}}"
+      homepage.widget.password: "{{HOMEPAGE_VAR_PAPERLESS_PASSWORD}}"
 
   gotenberg:
     image: docker.io/gotenberg/gotenberg:8.40.0@sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996
