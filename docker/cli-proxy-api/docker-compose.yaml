@@ -10,7 +10,7 @@ volumes:
 services:
   cli-proxy-api:
     container_name: cli-proxy-api
-    image: eceasy/cli-proxy-api:v8.1.10@sha256:a3f676ce2cffc8075cecb2dfb9a1f532851fe36869a8d9fc3685b3e03dd09295
+    image: eceasy/cli-proxy-api:v8.1.11@sha256:17eeaa3cd165f5ea7898b5e0b9fefd63a3c6ee4eaa9d6b1b49a3dbf8adfc0c39
     networks:
       - proxy
     # No config file needed: seed a minimal one into the volume on first start.
