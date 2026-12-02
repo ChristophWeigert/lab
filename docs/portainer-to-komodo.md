@@ -236,7 +236,8 @@ leave the VPS out. Nothing else in this plan depends on it.
 3. Install Periphery (systemd) on the VM with an onboarding key and
    `--core-address=http://127.0.0.1:9120`. The installer doesn't enable the service
    at boot, so run `sudo systemctl enable periphery`. Check that the Server shows
-   **OK**.
+   **OK**. Turn off **auto-prune** on this Server until Phase 6. It is on by
+   default, and its daily `image prune -a` would delete the `:rollback` images.
 4. Create the global Variables and Secrets from the Phase 0 export.
 
 Portainer keeps running, and nothing changes for the existing stacks.
@@ -270,9 +271,11 @@ authentik, and **traefik last**:
 1. In Portainer, **turn off every trigger** recorded in Phase 0 for the stack,
    including its webhook.
    - Portainer EE polls per git *Source*, and each poll covers every stack linked
-     to that Source. So unlink this stack from git: detach it, or turn off its
-     workflow. Then check that Portainer no longer shows a git source or auto
-     update for it.
+     to that Source. There is no per-stack polling switch, and "Detach from git"
+     can't be undone. Instead, create one extra Source once, e.g. `lab-parked`
+     (same repo, **polling off**). Then repoint this stack's workflow to it. Do the
+     same for the other repos (`<repo>-parked`).
+   - Check that the stack now shows the parked Source.
    - Wait until any Source sync that is already running has finished.
 2. In Komodo, click **Deploy**. Compose recreates changed containers (expect a short restart) in the same project,
    with the same volumes and networks.
@@ -327,9 +330,8 @@ the branch could bring back the broken change.
    would rebuild over the `:rollback` tag. Before the cutover, check that each
    `:rollback` tag resolves to the running image's ID.
 4. Turn the Procedure schedule back on, so the other stacks keep getting updates.
-5. Re-link the stack to its Portainer git Source only once the tracked ref
-   points at a good config. Check which other stacks that Source still controls
-   before you turn its polling back on.
+5. Once the tracked ref points at a good config, repoint the stack's Portainer
+   workflow from the parked Source back to the original.
 
 To remove the Komodo Stack afterwards, first clear its Server, then delete it.
 Deleting a Stack that is still attached and running runs `compose down`.
@@ -358,7 +360,8 @@ within one interval. That is the same as Portainer GitOps today.
 
 ### Phase 6: decommission Portainer
 
-1. Back up Komodo's MongoDB, Core's `/config/keys` and both Periphery keys.
+1. Turn auto-prune back on for the VM Server if you want it. Back up Komodo's
+   MongoDB, Core's `/config/keys` and both Periphery keys.
    Test the restore once, and check that both servers reconnect. Take a final
    Portainer backup.
 2. `docker compose -p portainer down` (**without
