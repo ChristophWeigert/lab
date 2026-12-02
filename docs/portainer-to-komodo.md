@@ -270,12 +270,16 @@ authentik, and **traefik last**:
 
 1. In Portainer, **turn off every trigger** recorded in Phase 0 for the stack,
    including its webhook.
-   - Portainer EE polls per git *Source*, and each poll covers every stack linked
-     to that Source. There is no per-stack polling switch, and "Detach from git"
-     can't be undone. Instead, create one extra Source once, e.g. `lab-parked`
-     (same repo, **polling off**). Then repoint this stack's workflow to it. Do the
-     same for the other repos (`<repo>-parked`).
-   - Check that the stack now shows the parked Source.
+   - Portainer EE (2.45.4 here) polls per git *Source*, and each poll covers
+     every stack linked to that Source. There is no per-stack switch. You can't
+     repoint a stack to another Source, and "Detach from git" can't be undone.
+     So turn off **Enable polling** on the stack's Source (`lab`, or its private
+     repo's Source).
+   - Do this before the first cutover from that Source, and leave it off for the
+     whole migration window.
+   - Trade-off for `lab`: stacks not yet cut over stop getting Renovate deploys.
+     Either pause Renovate automerge for the window, or redeploy those stacks by
+     hand in Portainer.
    - Wait until any Source sync that is already running has finished.
 2. In Komodo, click **Deploy**. Compose recreates changed containers (expect a short restart) in the same project,
    with the same volumes and networks.
@@ -330,8 +334,10 @@ the branch could bring back the broken change.
    would rebuild over the `:rollback` tag. Before the cutover, check that each
    `:rollback` tag resolves to the running image's ID.
 4. Turn the Procedure schedule back on, so the other stacks keep getting updates.
-5. Once the tracked ref points at a good config, repoint the stack's Portainer
-   workflow from the parked Source back to the original.
+5. Leave the Source's polling off unless you abandon the migration. If you turn
+   it back on, check after the next merge that Portainer really redeployed the
+   stack. Portainer bug #13258, open on 2.45 EE, can silently drop a stack's
+   polling job.
 
 To remove the Komodo Stack afterwards, first clear its Server, then delete it.
 Deleting a Stack that is still attached and running runs `compose down`.
