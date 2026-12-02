@@ -326,15 +326,16 @@ the branch could bring back the broken change.
    runs ("Procedure busy"). Then, in one save, turn off its schedule and remove the
    stack from its allowlist. If a run starts first, wait and retry the save.
 2. If the Stack has `auto_update` on (website-katharina), turn it off.
-   Confirm that the Procedure, any image auto-update, and this stack are all
-   idle.
+   Confirm that the Procedure (if it exists), any image auto-update, and this
+   stack are all idle.
 3. Redeploy the saved copy under the same project:
    `docker compose -p <project> -f <saved file> [-f <saved file2>] --env-file <saved env> up -d --no-build --pull never`.
    This matters for praxisnotiz: it sets `pull_policy: build`, so a plain `up -d`
    would rebuild over the `:rollback` tag. Before the cutover, check that each
    `:rollback` tag resolves to the running image's ID.
-4. If the Procedure's schedule was on before step 1, turn it back on, so the
-   other stacks keep getting updates.
+4. If the Procedure's schedule was on before step 1 and its allowlist still has
+   stacks in it, turn it back on, so the other stacks keep getting updates. Never
+   re-enable it with an empty `pattern`.
 5. Leave the Source's polling off unless you abandon the migration. Turn it back
    on only after **every** stack on that Source is back under Portainer, out of
    the Phase 4 allowlist and free of Komodo automation, and every ref it tracks
