@@ -31,7 +31,7 @@ Status: proposal. Nothing in this plan has been applied yet.
 ### Stack map
 
 The Komodo Stack name must equal the **project** column, or the Stack must set
-`project_name` to it. Ten of these differ from the repo folder name.
+`project_name` to it. Nine of these differ from the repo folder name.
 
 | Project (Portainer stack) | Source | Compose path | Env names to move | Notes |
 | --- | --- | --- | --- | --- |
@@ -141,15 +141,27 @@ the repo but not deployed.
      `prox-dashboard` and `praxisnotiz`.
    - praxisnotiz takes both compose files in `file_paths`.
    - cliproxy-dashboard and praxisnotiz need `run_build = true`.
+     `DeployStackIfChanged` only diffs compose and `config_files`, so it misses
+     a change to the build context alone. For cliproxy-dashboard, list its
+     build inputs (`Dockerfile`, `prox.py`, `index.html`) in `config_files`.
+     praxisnotiz bumps its image tag in `compose.nas.yml` on every release, so
+     the diff already catches its releases.
 5. **Image polling.** Leave `poll_for_updates` and `auto_update` off, because
    Renovate owns image updates. The one exception is website-katharina: it deploys
-   a moving `:main` tag, so set `auto_pull = true` and `poll_for_updates` plus
-   `auto_update` on that Stack only, to match Portainer's force-pull.
+   a moving `:main` tag, so set `auto_pull = true` on that Stack. Turn on
+   `poll_for_updates` and `auto_update` **only after its Phase 3 cutover**.
+   Otherwise Komodo's image poller can redeploy it while Portainer still owns
+   it. Komodo checks for new images once a day by default, not every 5 min.
    - adguardhome and mqtt are web-editor stacks. Either move them into
      `docker/adguardhome` and `docker/mqtt` with pinned images first, or define them
      in the Komodo UI with the current compose text.
-   - In Komodo, give the `ghcr.io` login (Portainer has one) as a registry
-     account.
+   - Add the `ghcr.io` login (Portainer has one) as a Komodo registry account.
+     Set `registry_provider = ghcr.io` and that `registry_account` on the
+     website-katharina and pssi Stacks, because anonymous pulls of their images
+     return 401. Image polling uses the host's own Docker login, so also run
+     `docker login ghcr.io` as root on the VM, and check that
+     `docker buildx imagetools inspect ghcr.io/christophweigert/website-katharina:main`
+     works.
 6. **`DeployStackIfChanged` treats "never deployed by Komodo" as changed.** Any
    batch or scheduled deploy therefore needs an **explicit allowlist** of
    cut-over stacks, written as comma-separated names in `pattern`. Never use `*`.
@@ -194,7 +206,11 @@ leave the VPS out. Nothing else in this plan depends on it.
 3. Export the env **values** for each stack. They live in Portainer's
    `portainer.db`, and the UI shows them per stack. They become Komodo Variables
    and Secrets. Keep this export out of git.
-4. Check that the stateful volumes (Vaultwarden, Paperless, Immich, Authentik) are
+4. In the Portainer UI, record every trigger that can redeploy each stack: GitOps
+   polling, webhooks and the git source interval. Phase 3 has to turn off all of
+   them. My parse of `portainer.db` showed the source-level `5m` interval and six
+   webhooks, but no per-stack polling flags, so confirm in the UI.
+5. Check that the stateful volumes (Vaultwarden, Paperless, Immich, Authentik) are
    in a recent, **restorable** backup.
 
 ### Phase 1: install Komodo next to Portainer
@@ -231,7 +247,9 @@ yourself before the cutover:
 1. On the VM, check out the commit you intend to deploy.
 2. Write the Stack's effective environment to `stack.env`.
 3. Run
-   `docker compose -p <project> -f <file> --env-file stack.env config`.
+   `docker compose -p <project> -f <file> [-f <file2> ...] --env-file stack.env config`,
+   with every file from `file_paths` in order. For praxisnotiz that is
+   `compose.nas.yml`, then `compose.nas.noauth.yml`.
 4. Compare the output against `docker inspect` of the running containers: images
    and digests, volume names, mounts, networks, labels, **environment**.
 5. Fix any differences. A difference usually means a missing variable, or a repo
@@ -246,7 +264,8 @@ Start with low-risk stateless stacks (freshrss, mealie, homepage), then the medi
 and *arr stacks, then the stateful ones (paperless, immich, vaultwarden), then
 authentik, and **traefik last**:
 
-1. In Portainer, **turn off GitOps auto-update** for the stack.
+1. In Portainer, **turn off every trigger** recorded in Phase 0 for the stack:
+   GitOps auto-update and its webhook.
 2. In Komodo, click **Deploy**. Compose recreates changed containers (expect a short restart) in the same project,
    with the same volumes and networks.
 3. Check the service through Traefik, its logs, and its Uptime Kuma monitor.
@@ -258,15 +277,24 @@ the local admin through `ssh -L 9120:127.0.0.1:9120 <vm>`.
 
 **Before each cutover**, save a deployable copy of what Portainer is running now:
 
-- the exact compose files from Portainer's deployed commit, or the editor text for
-  web-editor stacks;
-- Portainer's effective env file for that stack. For git stacks, Portainer writes
-  this file at the root of its checkout.
+- The exact compose files from Portainer's deployed commit:
+  - For lab stacks, Portainer has already deleted that checkout from disk. Take
+    the SHA from the container's `com.docker.compose.project.working_dir` label
+    (`/data/compose/<id>/<sha>/...`), and run
+    `git show <sha>:docker/<folder>/<file>` in this repo.
+  - The non-lab stacks and hermes still have their files under
+    `portainer_data/_data/compose/<id>/`.
+  - Web-editor stacks: copy the editor text.
+- An env file built from the Phase 0 export of that stack's values.
+- The running **image**, for stacks whose tag moves or is built locally
+  (website-katharina, adguardhome, mqtt, cliproxy-dashboard, praxisnotiz). Run
+  `docker tag <running image id> <name>:rollback` and point the saved compose at
+  that tag. Otherwise rollback pulls or rebuilds the image that just failed.
 
 Keep these files in their original layout, in one directory per stack. Immich
 needs **two** env files:
 
-- Portainer's root `stack.env`, passed to `--env-file`;
+- the exported values, passed to `--env-file`;
 - `docker/immich/stack.env`, which its services load with `env_file:` from next to
   the compose file. `--env-file` doesn't satisfy that.
 
@@ -282,9 +310,11 @@ the branch could bring back the broken change.
 1. Wait until the Phase 4 Procedure is idle, because Komodo rejects edits while it
    runs ("Procedure busy"). Then, in one save, turn off its schedule and remove the
    stack from its allowlist. If a run starts first, wait and retry the save.
-2. Confirm that the Procedure and this stack are both idle.
+2. If the Stack has `auto_update` on (website-katharina), turn it off.
+   Confirm that the Procedure, any image auto-update, and this stack are all
+   idle.
 3. Redeploy the saved copy under the same project:
-   `docker compose -p <project> -f <saved file> --env-file <saved env> up -d`.
+   `docker compose -p <project> -f <saved file> [-f <saved file2>] --env-file <saved env> up -d`.
 4. Turn the Procedure schedule back on, so the other stacks keep getting updates.
 5. Turn Portainer GitOps back on only once its tracked ref points at a good
    config.
