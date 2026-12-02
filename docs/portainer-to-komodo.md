@@ -322,7 +322,7 @@ the branch could bring back the broken change.
 
 **Rollback for one stack:**
 
-1. Wait until the Phase 4 Procedure is idle, because Komodo rejects edits while it
+1. If the Phase 4 Procedure exists yet: wait until it is idle, because Komodo rejects edits while it
    runs ("Procedure busy"). Then, in one save, turn off its schedule and remove the
    stack from its allowlist. If a run starts first, wait and retry the save.
 2. If the Stack has `auto_update` on (website-katharina), turn it off.
@@ -333,9 +333,12 @@ the branch could bring back the broken change.
    This matters for praxisnotiz: it sets `pull_policy: build`, so a plain `up -d`
    would rebuild over the `:rollback` tag. Before the cutover, check that each
    `:rollback` tag resolves to the running image's ID.
-4. Turn the Procedure schedule back on, so the other stacks keep getting updates.
-5. Leave the Source's polling off unless you abandon the migration. If you turn
-   it back on, check after the next merge that Portainer really redeployed the
+4. If the Procedure's schedule was on before step 1, turn it back on, so the
+   other stacks keep getting updates.
+5. Leave the Source's polling off unless you abandon the migration. Turn it back
+   on only after **every** stack on that Source is back under Portainer, out of
+   the Phase 4 allowlist and free of Komodo automation, and every ref it tracks
+   points at a good config. If you do turn it back on, check after the next merge that Portainer really redeployed the
    stack. Portainer bug #13258, open on 2.45 EE, can silently drop a stack's
    polling job.
 
