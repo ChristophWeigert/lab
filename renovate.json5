@@ -61,5 +61,53 @@
       ],
       enabled: false,
     },
+    // Release notes: point Renovate at the repo that actually publishes them.
+    {
+      matchPackageNames: [
+        'ghost',
+      ],
+      sourceUrl: 'https://github.com/TryGhost/Ghost',
+    },
+    {
+      matchPackageNames: [
+        'eceasy/cli-proxy-api',
+      ],
+      sourceUrl: 'https://github.com/router-for-me/CLIProxyAPI',
+    },
+    // Monorepo tags (`network/vX.Y.Z`, `version/X.Y.Z`): the optional prefix keeps
+    // image tags unchanged but lets the GitHub release tags match.
+    {
+      matchPackageNames: [
+        'ghcr.io/sirkirby/unifi-network-mcp',
+      ],
+      sourceUrl: 'https://github.com/sirkirby/unifi-mcp',
+      extractVersion: '^(?:network/v)?(?<version>.+)$',
+    },
+    {
+      matchPackageNames: [
+        'ghcr.io/goauthentik/server',
+      ],
+      extractVersion: '^(?:version/)?(?<version>.+)$',
+    },
+    // No GitHub releases or markdown changelog upstream: link the notes instead.
+    {
+      matchPackageNames: [
+        'docker.io/library/postgres',
+      ],
+      // digest updates have no newMajor/newMinor
+      matchUpdateTypes: [
+        'major',
+        'minor',
+        'patch',
+      ],
+      changelogUrl: 'https://www.postgresql.org/docs/release/{{{newMajor}}}.{{{newMinor}}}/',
+    },
+    {
+      matchPackageNames: [
+        'apache/tika',
+      ],
+      // main only has 4.x notes; bump this when moving to tika 4
+      changelogUrl: 'https://github.com/apache/tika/blob/branch_3x/CHANGES.txt',
+    },
   ],
 }
