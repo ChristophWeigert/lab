@@ -168,7 +168,7 @@ and *arr stacks, then the stateful ones (paperless, immich, vaultwarden), then
 authentik, and **traefik last**:
 
 1. In Portainer, **turn off GitOps auto-update** for the stack.
-2. In Komodo, click **Deploy**. The containers are recreated in the same project,
+2. In Komodo, click **Deploy**. Compose recreates changed containers (expect a short restart) in the same project,
    with the same volumes and networks.
 3. Check the service through Traefik, its logs, and its Uptime Kuma monitor.
 4. **Never use Portainer's "Remove stack".** It tears down the compose project that
