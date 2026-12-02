@@ -77,6 +77,13 @@ Status: proposal. Nothing in this plan has been applied yet.
 3. **Secrets.** Move the Portainer stack env values into Komodo **Variables /
    Secrets**, and reference them as `[[NAME]]` in each Stack's environment. Shared
    values such as `DOMAIN` become one global variable.
+   - Values that differ per stack need their own Komodo names, while the compose
+     variable name stays the same. For example, set `HOST=[[IMMICH_HOST]]` and
+     `HOST=[[GHOST_HOST]]`. `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` need the same
+     treatment for freshrss, mealie and dawarich.
+   - Single-quote values that contain `$`, such as
+     `BASIC_AUTH='[[BASIC_AUTH]]'`. Otherwise Compose expands the `$` segments of
+     the password hash.
 4. **Git source.** `repo = ChristophWeigert/lab`, `branch = main`,
    `run_directory = docker/<service>`, and **`file_paths` set to the real
    filename**: either `docker-compose.yaml` or `docker-compose.yml`. Komodo
@@ -135,11 +142,14 @@ leave the VPS out. Nothing else in this plan depends on it.
 ### Phase 1: install Komodo next to Portainer
 
 1. Add `docker/komodo/docker-compose.yaml` (Core and MongoDB, pinned, on the
-   `proxy` network with Traefik labels, and published on `127.0.0.1:9120`). Start it
-   with `docker compose up -d`.
-2. Install Periphery (systemd) on the VM with an onboarding key, and check that the
+   `proxy` network with Traefik labels, and published on `127.0.0.1:9120`). Set
+   `KOMODO_LOCAL_AUTH=true`, because local login is off by default. Start it with
+   `docker compose up -d`.
+2. Create the local admin, and check that you can log in through
+   `ssh -L 9120:127.0.0.1:9120 <vm>`.
+3. Install Periphery (systemd) on the VM with an onboarding key, and check that the
    Server shows **OK**.
-3. Create the global Variables and Secrets from the Phase 0 export.
+4. Create the global Variables and Secrets from the Phase 0 export.
 
 Portainer keeps running, and nothing changes for the existing stacks.
 
@@ -177,17 +187,23 @@ authentik, and **traefik last**:
 Before the authentik and traefik cutovers, check that you can log in to Komodo with
 the local admin through `ssh -L 9120:127.0.0.1:9120 <vm>`.
 
-**Before each cutover**, save a deployable copy of the current config. That is
-the rendered `config` output from Phase 2, or the editor text for web-editor
-stacks. Portainer's git redeploy takes a ref, not a bare SHA, so redeploying the
-branch could bring back the broken change.
+**Before each cutover**, save a deployable copy of what Portainer is running now:
+
+- the exact compose files from Portainer's deployed commit, or the editor text for
+  web-editor stacks;
+- Portainer's effective env file for that stack.
+
+Don't use the Phase 2 render for this, because it shows the new config. Also don't
+rely on Portainer's git redeploy: it takes a ref, not a bare SHA, so redeploying
+the branch could bring back the broken change.
 
 **Rollback for one stack:**
 
 1. Pause the Phase 4 Procedure, and let any running deploy finish.
-2. Take the stack out of the allowlist.
-3. Redeploy the saved config under the same project, from Portainer or with
-   `docker compose -p <project> up -d`.
+2. Take the stack out of the allowlist. Then turn the Procedure back on, so the
+   other stacks keep getting updates.
+3. Redeploy the saved copy under the same project:
+   `docker compose -p <project> -f <saved file> --env-file <saved env> up -d`.
 4. Turn Portainer GitOps back on only once its tracked ref points at a good
    config.
 
@@ -205,10 +221,13 @@ within one interval. That is the same as Portainer GitOps today.
 
 ### Phase 5: add the Hetzner VPS
 
-1. Set up the private link.
-2. Install Periphery with
+1. Set up the private link. On the VM, set `net.ipv4.ip_nonlocal_bind=1` in sysctl,
+   so Core can still start after a reboot if Docker comes up before the link does.
+2. Add the `<wg-ip>:9120:9120` port to `docker/komodo`, and run
+   `docker compose up -d` again.
+3. Install Periphery with
    `--core-address=<private Core URL> --connect-as=mailcow --onboarding-key=O-...`.
-3. Turn off auto-prune on that Server. Don't add a Stack.
+4. Turn off auto-prune on that Server. Don't add a Stack.
 
 ### Phase 6: decommission Portainer
 
