@@ -4,251 +4,228 @@ Status: proposal. Nothing in this plan has been applied yet.
 
 ## TL;DR
 
-- **Yes, Komodo can replace Portainer** for the Proxmox Docker VM. Each Portainer
-  stack becomes a Komodo *Stack* that reads the same `docker/<service>/` compose file
-  from this repo.
-- **Yes, the Hetzner mailcow VPS can be included**, but only for monitoring and
-  operations (stats, alerts, logs, container status, a shell). mailcow's own
-  `update.sh` stays in charge of deploys, using the existing Ansible/Semaphore
-  playbooks. Komodo must never run `compose up/down` for mailcow.
-- The migration can be done one stack at a time, with no data copied. Volumes stay
-  where they are because the compose **project name** stays the same. Portainer
-  keeps running until the last stack has moved, so rolling back means starting
-  Portainer again.
+- **Yes, Komodo can replace Portainer** on the Proxmox Docker VM. Each Portainer
+  stack becomes a Komodo *Stack* that deploys the same `docker/<service>/`
+  compose file from this repo, under the same compose project name, so existing
+  volumes are reused.
+- **Yes, the Hetzner mailcow VPS can be included, but as a monitored *Server*
+  only**, with no Komodo Stack. Komodo then shows its stats, containers and logs.
+  mailcow's `update.sh`, called by the existing Ansible/Semaphore playbooks, stays
+  the only thing that deploys it.
+- The move happens one stack at a time, and no data is copied. Each cutover
+  recreates that stack's containers once, so plan for a short restart of each
+  service.
 
 ## Current state (from this repo)
 
 | Item | Today |
 | --- | --- |
 | Docker VM | One Ubuntu VM on Proxmox, ~30 compose stacks under `docker/` |
-| Manager | Portainer **EE** 2.45 (`docker/portainer`), behind Traefik at `portainer.local.weigert.cc`, plus a Homepage widget (`env: 3`) |
-| Stack source | Compose files in this repo. Variables (`$DOMAIN`, `$CF_DNS_API_TOKEN`, …) come from Portainer's stack env, which Portainer writes to `stack.env` (used directly by `immich`, `cli-proxy-api` and `unifi-mcp`) |
-| Updates | Renovate pins tag + digest and automerges non-major and digest updates (`:skipStatusChecks`) |
-| Data | Mostly named volumes, which Compose names `<project>_<volume>` |
-| mailcow | Hetzner VPS, `/opt/mailcow-dockerized`, updated and backed up by `ansible/mailcow/*.yaml`, run from Semaphore |
+| Manager | Portainer **EE** 2.45 (`docker/portainer`) behind Traefik, with a Homepage widget (`env: 3`) |
+| Stack source | Compose files in this public repo (`main`). Variables (`$DOMAIN`, `$CF_DNS_API_TOKEN`, …) are kept in Portainer's stack env |
+| Updates | Renovate pins tag and digest, and automerges digest and non-major updates |
+| Data | Mostly named volumes, named `<project>_<volume>` by Compose. No relative bind mounts |
+| mailcow | Hetzner VPS, `/opt/mailcow-dockerized`. Updated and backed up by `ansible/mailcow/*.yaml` from Semaphore |
 
 ## Target architecture
 
 ```text
                 ┌──────────────── Proxmox: Docker VM ───────────────┐
  browser ──────▶│ Traefik ─▶ Komodo Core (+ MongoDB)                │
- (Authentik     │                 ▲                                 │
-  OIDC)         │ Periphery ──────┘  (systemd, local)               │
-                │   └─ docker compose for every docker/<svc> stack  │
+                │             ▲    also on 127.0.0.1:9120 (recovery)│
+                │ Periphery ──┘  (systemd)                          │
+                │   └─ docker compose for docker/<svc> stacks       │
                 └───────────────────────▲───────────────────────────┘
-                                        │ outbound wss, key-pair auth
+                                        │ outbound WebSocket, key-pair auth
                 ┌──── Hetzner VPS ──────┴──┐
                 │ Periphery (systemd)      │
-                │   └─ mailcow: observe,   │
-                │      no deploys          │
+                │ Server only: stats, logs │
                 └──────────────────────────┘
 ```
 
-- **Komodo Core** (`ghcr.io/moghtech/komodo-core`, v2.x, `:2` line) runs with
-  **MongoDB** (the recommended backend; FerretDB is the alternative). It goes in a
-  new `docker/komodo/` stack. Use a pinned tag and digest, as AGENTS.md requires.
-- **Periphery** runs as a **systemd** service on both hosts. That is the upstream
-  recommendation and keeps it out of the containers it manages.
-- Komodo v2 lets **Periphery connect outbound to Core** with an onboarding key, and
-  Core/Periphery authenticate with key pairs. The Hetzner VPS therefore needs **no
-  inbound port** (8120 stays closed). It only has to reach Core's address.
-- Login: local admin first, then OIDC through Authentik. Keep the local admin as a
-  break-glass account, because Authentik is itself a stack Komodo manages.
-
-### How the VPS reaches Core (decision needed)
-
-1. **Preferred:** a private link (WireGuard/Tailscale) between the VPS and the VM.
-   `core_address` points at the private IP. Core is never published to the internet.
-2. **Fallback:** a dedicated public hostname through the existing `cloudflared`
-   tunnel, with a Cloudflare WAF rule that allows only the VPS's static IP.
-   Periphery uses a WebSocket, which tunnels support.
+- **Komodo Core** (v2.x, `ghcr.io/moghtech/komodo-core`) and **MongoDB** run in
+  a new `docker/komodo/` stack. Pin the tag and the digest, as AGENTS.md requires.
+  Publish Core on `127.0.0.1:9120` as well, so an SSH tunnel still reaches it if
+  Traefik is down. Deploy this stack with plain `docker compose`, never from
+  Komodo itself.
+- **Periphery** runs as a **systemd** service on both hosts, as upstream
+  recommends. In Komodo v2, Periphery **connects out to Core** using an onboarding
+  key and authenticates with a key pair. The VPS therefore needs no inbound port.
+  It only needs to reach Core.
+- **How the VPS reaches Core:** use a private link (WireGuard/Tailscale) and point
+  `--core-address` at the VM's private IP. Don't publish Core to the internet for
+  this.
 
 ## Key compatibility details
 
-These are the details that make a no-downtime, no-copy move work.
-
 1. **Keep the compose project name.** Portainer deploys stack `foo` as compose
-   project `foo`, so its volumes are `foo_data` and so on. In Komodo, either give the
-   Stack the same name, or set `project_name` to the existing project name. Komodo
-   matches running projects by project name, so an imported Stack shows as running
-   right away, before it ever deploys. **Check every stack with
-   `docker compose ls` before importing it.**
-2. **Keep `stack.env` working.** For every Stack, set `env_file_path = "stack.env"`.
-   Komodo then writes the Stack's environment to the same file name that Portainer
-   used. That keeps `env_file: stack.env` (immich) and the `stack.env` placeholder
-   files working without changing any compose file.
-3. **Move secrets out of Portainer.** Stack env values (`CF_DNS_API_TOKEN`,
-   `BASIC_AUTH`, Semaphore keys, …) move into Komodo **Variables/Secrets** and are
-   referenced as `[[NAME]]` in the Stack environment. Shared values such as `DOMAIN`
-   become one global variable.
-4. **Git source.** Every Stack uses `repo = <this repo>`, `branch = main` and
-   `run_directory = docker/<service>`. It needs a git account, a fine-grained
-   read-only token, if the repo is private. Komodo clones over HTTPS only.
-5. **Deploy on merge without a public webhook.** A scheduled Komodo **Procedure**
-   (for example every 15 min) runs `BatchDeployStackIfChanged` across all
-   Stacks. `DeployStackIfChanged` diffs each Stack's own files, so a Renovate merge
-   that touches `docker/ghost/` only redeploys ghost. A GitHub webhook is an
-   alternative, but it needs Core's `/listener` path to be reachable from the
-   internet.
-   Behaviour to keep in mind: Renovate automerges with `:skipStatusChecks`, so a
-   merge will go live within one schedule interval. That is the same as Portainer's
-   GitOps polling, if that is enabled today.
-6. **Leave Komodo image polling off** (`poll_for_updates` / `auto_update`). Images
-   are pinned by digest and Renovate owns updates, so polling adds nothing.
-7. **Homepage.** Replace the `portainer` widget with Homepage's built-in
-   [`komodo` widget](https://gethomepage.dev/widgets/services/komodo/), which uses a
-   Komodo API key and secret. Don't enable `showStacks` and `showSummary` together,
-   because that combination is known to error.
-8. **Stacks Komodo should not redeploy itself.** The `komodo` stack (Core and
-   MongoDB) is deployed with plain `docker compose`, or with an Ansible playbook, so a
-   bad deploy can't take down the tool you need to fix it. It can still be *shown*
-   in Komodo.
+   project `foo`. Give the Komodo Stack the same name, or set `project_name`, so
+   `-p foo` reuses `foo_data` and the other volumes. Komodo shows a matching
+   running project as *Running* before it has ever deployed it. That only proves
+   the name matches, not that the config does, so check it (Phase 2).
+2. **`stack.env`.** Set `env_file_path = "stack.env"` on each Stack. Komodo writes
+   the Stack's `environment` to `<run_directory>/stack.env` before each deploy, and
+   **replaces** the tracked file. The tracked files are placeholders, apart from
+   **immich**: `docker/immich/stack.env` holds literal settings
+   (`IMMICH_METRICS=true`, `IMMICH_IGNORE_MOUNT_CHECK_ERRORS=true`), and immich's
+   labels also use `$HOST` and `$EXTERNAL_HOST`. Copy all of them into immich's
+   Komodo environment. Traefik's `BASIC_AUTH` contains `$` characters. Check that it
+   still renders correctly (Phase 2).
+3. **Secrets.** Move the Portainer stack env values into Komodo **Variables /
+   Secrets**, and reference them as `[[NAME]]` in each Stack's environment. Shared
+   values such as `DOMAIN` become one global variable.
+4. **Git source.** `repo = ChristophWeigert/lab`, `branch = main`,
+   `run_directory = docker/<service>`. The repo is public, so no git account is
+   needed.
+5. **Image polling off.** Leave `poll_for_updates` and `auto_update` off. Renovate
+   owns image updates.
+6. **`DeployStackIfChanged` treats "never deployed by Komodo" as changed.** Any
+   batch or scheduled deploy therefore needs an **explicit allowlist** of
+   cut-over stacks. Never use `*`. See Phase 4.
 
 ## mailcow on the Hetzner VPS
 
-mailcow generates its compose setup (`generate_config.sh`, `mailcow.conf`, and a
-`.env` symlink to it) and owns its upgrade path (`update.sh`). Komodo should only
-observe it:
+Add the VPS as a **Server only**. Do not create a mailcow Stack. Reasons:
 
-| Setting | Value | Why |
-| --- | --- | --- |
-| Server | `mailcow` (Periphery, outbound) | Stats, disk/CPU alerts, container logs, terminal |
-| Stack | `files_on_host = true`, `run_directory = /opt/mailcow-dockerized`, `file_paths = ["docker-compose.yml"]` (plus `docker-compose.override.yml` if present) | Shows container and service state |
-| `project_name` | value of `COMPOSE_PROJECT_NAME` in `mailcow.conf` (normally `mailcowdockerized`) | Matches the running project |
-| `environment` | **empty** | Komodo writes no env file when this is empty, so it can't overwrite mailcow's `.env` symlink |
-| webhook / auto-update / schedules | off | `update.sh` stays the only deploy path |
-| Permissions | read/execute for normal users, no write | Nobody can click *Deploy* or *Destroy* by accident |
+- A Stack's *Execute* permission is exactly what allows Deploy, Restart, Pull and
+  Destroy. You are an admin, so permissions don't protect you from a mis-click.
+- A batch or scheduled deploy would run a full `compose up` on any Stack that
+  Komodo has never deployed, including a read-only mailcow Stack.
+- A files-on-host Stack lets you edit mailcow's compose files from the UI, and
+  deleting a Stack can run `compose down`.
+
+A Server alone still gives you CPU, RAM and disk stats, the container list and
+container logs. On that Server:
+
+- turn off **auto-prune**, so mailcow's images are left alone;
+- don't use the Komodo terminal for routine work;
+- give non-admin users only *Read* and *Logs* access.
 
 Updates and backups stay in `ansible/mailcow/update.yaml` and
-`mailcow-backup.yaml`, run from Semaphore. Moving those runs into Komodo Actions
-later is possible, but it is not part of this migration.
+`mailcow-backup.yaml`, run from Semaphore.
 
-Security trade-off: Periphery is a root-level Docker agent on the mail server.
-With outbound key-pair auth and no open port the exposure is small, but it is
-still new access to the most sensitive host. If that is not acceptable, leave the
-VPS out. The rest of the plan does not depend on it.
+Trade-off: Periphery is a root-level Docker agent on the mail server, and Core can
+command it. Outbound key-pair auth with no open port keeps that exposure small,
+but it is still new access to the most sensitive host. If you don't want that,
+leave the VPS out. Nothing else in this plan depends on it.
 
 ## Migration phases
 
 ### Phase 0: inventory and backup (no changes)
 
-1. Portainer → *Settings → Backup*: create a password-protected backup and store it
+1. Portainer → *Settings → Backup*: make a password-protected backup and store it
    off-host.
-2. On the VM, record the current state:
-   `docker compose ls`, `docker volume ls`, `docker network ls`, and
+2. On the VM, record the current state: `docker compose ls`, `docker volume ls`,
+   `docker network ls`, and
    `docker ps --format '{{.Names}}\t{{.Label "com.docker.compose.project"}}'`.
-3. Export each Portainer stack's settings: name, git or web-editor source, compose
-   path, GitOps auto-update on or off, and **env var names and values**. These
-   become the Komodo variables and secrets.
-4. List any containers that are *not* in a Portainer stack, and any Portainer
-   registries, webhooks or edge environments. `env: 3` in the Homepage widget hints
-   that more than one environment existed.
-5. Make sure the critical volumes are covered by today's backup (Vaultwarden,
-   Paperless, Immich, Authentik).
+3. For each Portainer stack, record its source (git path or web editor), commit,
+   GitOps setting, and env var names and values.
+4. List containers that aren't in any Portainer stack, plus any registries,
+   webhooks and other environments Portainer uses (the Homepage widget uses
+   `env: 3`).
+5. Check that the stateful volumes (Vaultwarden, Paperless, Immich, Authentik) are
+   in a recent, **restorable** backup.
 
 ### Phase 1: install Komodo next to Portainer
 
-1. Add `docker/komodo/docker-compose.yaml` (Core and MongoDB, pinned tag and
-   digest, `proxy` network, Traefik labels for `komodo.local.weigert.cc`). Deploy it
-   by hand with `docker compose up -d`.
-2. Install Periphery (systemd) on the VM with an onboarding key, and check that
-   the server shows **OK**.
-3. Create global variables and secrets from the Phase 0 export, plus a git account
-   for the repo.
-4. Set up Authentik OIDC for Komodo, and keep the local admin.
+1. Add `docker/komodo/docker-compose.yaml` (Core and MongoDB, pinned, on the
+   `proxy` network with Traefik labels, and published on `127.0.0.1:9120`). Start it
+   with `docker compose up -d`.
+2. Install Periphery (systemd) on the VM with an onboarding key, and check that the
+   Server shows **OK**.
+3. Create the global Variables and Secrets from the Phase 0 export.
 
-Portainer keeps running and nothing changes for the existing stacks.
+Portainer keeps running, and nothing changes for the existing stacks.
 
-### Phase 2: import stacks without deploying
+### Phase 2: add the stacks without deploying
 
-For every stack, create a Komodo Stack (UI, or a Resource Sync TOML; see Phase 5)
-with the repo and branch, `run_directory = docker/<svc>`, `file_paths`,
-`env_file_path = "stack.env"`, the environment from Portainer, and the matching
-`project_name`. **Don't deploy yet.**
-
-Check: each Stack shows *Running* with the right services, and the compose
-preview resolves every `$VAR`. The open-source
-[`komodo-import`](https://foxxmd.github.io/komodo-import/docs/quickstart/) tool can
-generate this TOML from the projects already running.
+For each stack, create a Komodo Stack with the settings above. **Don't deploy
+it.** Before cutting a stack over, compare what Komodo would deploy against what
+is running now: the rendered compose (images and digests, volume names, mounts,
+networks, labels) against `docker inspect` of the running containers. A mismatch
+usually means a missing variable, or a repo that has drifted from what Portainer
+deployed.
 
 ### Phase 3: cut over one stack at a time
 
-For each stack, lowest-risk first (for example freshrss, mealie, homepage → the
-media and *arr stacks → paperless, immich, vaultwarden → authentik → traefik
-last):
+Start with low-risk stateless stacks (freshrss, mealie, homepage), then the media
+and *arr stacks, then the stateful ones (paperless, immich, vaultwarden), then
+authentik, and **traefik last**:
 
-1. In Portainer, **turn off GitOps auto-update** for that stack, so two tools never
-   deploy the same project.
-2. In Komodo, click **Deploy**. Compose recreates the containers in the same project
-   and reattaches the same volumes and networks.
-3. Check the service through Traefik, plus its logs and its Uptime Kuma monitor.
-4. **Never use Portainer's "Remove stack"**. It runs `compose down` and stops the
-   containers that are now managed by Komodo. Leave the Portainer entry alone until
-   Phase 6.
+1. In Portainer, **turn off GitOps auto-update** for the stack.
+2. In Komodo, click **Deploy**. The containers are recreated in the same project,
+   with the same volumes and networks.
+3. Check the service through Traefik, its logs, and its Uptime Kuma monitor.
+4. **Never use Portainer's "Remove stack".** It tears down the compose project that
+   Komodo now runs.
 
-Traefik and Authentik go last because a broken deploy of either one locks you out
-of the web UI. Before you cut them over, check that you can reach Komodo
-directly on the VM (SSH tunnel to Core's port) and log in with the local admin.
+Before the authentik and traefik cutovers, check that you can log in to Komodo with
+the local admin through `ssh -L 9120:127.0.0.1:9120 <vm>`.
 
-Rollback for a stack: turn its auto-update back on in Portainer, and redeploy it
-there. The project name, volumes and networks are the same.
+**Rollback for one stack:** take it out of the Phase 4 allowlist, and turn off any
+Komodo automation for it. *Don't* delete the Komodo Stack while it is running,
+because that can run `compose down`. Then redeploy it from Portainer using the
+recorded commit and env, and turn Portainer's GitOps setting back on.
 
-### Phase 4: add the Hetzner VPS
+### Phase 4: deploy on merge
 
-1. Set up the private link (or the tunnel hostname and WAF rule).
-2. Install Periphery on the VPS with
-   `--core-address=<core url> --connect-as=mailcow --onboarding-key=O-...`.
-3. Add the read-only mailcow Stack from the table above, and confirm it shows
-   *Running* without a deploy.
-4. Add alerts (disk > 85 %, server unreachable) to an existing notification
-   channel.
+Create a scheduled **Procedure** (for example every 15 min) that runs
+`BatchDeployStackIfChanged` on an **explicit allowlist**, a list of names or a
+`gitops` tag, containing only stacks that are already cut over. Never include
+`komodo`, `portainer`, or anything on the mailcow Server. Add each stack to the
+list after its Phase 3 cutover. Renovate automerges, so a merged change goes live
+within one interval. That is the same as Portainer GitOps today.
 
-### Phase 5: automation and GitOps
+### Phase 5: add the Hetzner VPS
 
-1. Add a Procedure that runs `BatchDeployStackIfChanged` on a schedule (or a GitHub
-   webhook, if Core's `/listener` path is published).
-2. Optional: a **Resource Sync** that reads `komodo/*.toml` from this repo, so the
-   Komodo config is version-controlled like the compose files.
-3. Swap the Homepage widget to `komodo`, and add `homepage.*` labels to the Komodo
-   stack.
+1. Set up the private link.
+2. Install Periphery with
+   `--core-address=<private Core URL> --connect-as=mailcow --onboarding-key=O-...`.
+3. Turn off auto-prune on that Server. Don't add a Stack.
 
 ### Phase 6: decommission Portainer
 
-1. Take a final Portainer backup.
-2. `docker compose -f docker/portainer/docker-compose.yaml down`, **without `-v`**.
-   This stops only Portainer, and the stacks keep running.
+1. Back up Komodo's MongoDB and Periphery keys, and test the restore once. Take a
+   final Portainer backup.
+2. `docker compose -f docker/portainer/docker-compose.yaml down` (**without
+   `-v`**). This stops Portainer only, and the stacks keep running.
 3. Keep the `portainer_data` volume for about 30 days, then remove it.
-4. Remove `docker/portainer/`, the Traefik route, and the Portainer mentions in
-   `README.md`. Cancel the Portainer EE licence.
+4. Remove `docker/portainer/` and the Portainer mentions in `README.md`. Cancel the
+   EE licence.
+
+## Later (not part of this migration)
+
+- Authentik OIDC login for Komodo (keep the local admin as a break-glass account).
+- Replace Homepage's `portainer` widget with its built-in
+  [`komodo` widget](https://gethomepage.dev/widgets/services/komodo/).
+- Resource Sync (`komodo/*.toml` in this repo, with secrets kept as `[[NAME]]`
+  references), or GitHub webhooks instead of the schedule.
 
 ## Risks
 
 | Risk | Mitigation |
 | --- | --- |
-| Wrong project name creates new, empty volumes | Phase 0 `docker compose ls`, and check that each Stack shows *Running* before any deploy |
-| Portainer and Komodo both deploy the same stack | Turn off Portainer auto-update per stack before the Komodo deploy |
-| Locked out after a Traefik or Authentik change | Local admin account, plus SSH tunnel to Core |
-| Komodo overwrites mailcow's `.env` | Leave `environment` empty, and turn off deploy paths and write permissions |
-| Secrets end up in git through Resource Sync | Keep values in Komodo Secrets, and put only `[[NAME]]` references in TOML |
-| Renovate automerge goes live without review | Unchanged from today. Lengthen the Procedure interval or turn off automerge for critical stacks if needed |
+| Wrong project name or config creates empty volumes | Phase 0 inventory, and the Phase 2 rendered-config comparison before each deploy |
+| Portainer and Komodo both deploy the same stack | Turn off Portainer GitOps before the Komodo deploy, and keep the Phase 4 allowlist |
+| Scheduled job deploys mailcow or an uncut stack | mailcow is Server-only, and the Procedure uses an explicit allowlist |
+| Locked out by a Traefik or Authentik change | Local admin over the `127.0.0.1:9120` SSH tunnel |
+| Immich loses settings from `stack.env` | Copy the literals into the Komodo environment (detail 2) |
 
 ## Open questions
 
 1. Is there already a private link (WireGuard/Tailscale) between the VM and the
    VPS?
-2. Which Portainer stacks are git-backed with GitOps auto-update, and which use the
-   web editor?
-3. What do Portainer environments other than `3` point at, and does the VPS
-   already run a Portainer agent?
-4. Is the repo private? That decides whether Komodo needs a read-only token.
+2. Which Portainer stacks are git-backed with GitOps, and which use the web
+   editor?
+3. What do the Portainer environments other than `3` point at? Does the VPS run a
+   Portainer agent?
 
 ## References
 
-- Komodo docs: <https://komo.do/docs/intro>, connecting servers:
-  <https://komo.do/docs/setup/connect-servers>, compose stacks:
-  <https://komo.do/docs/deploy/compose>
-- Komodo releases (v2.0.0 outbound Periphery and key-pair auth; v2.3.4 latest at
-  the time of writing): <https://github.com/moghtech/komodo/releases>
-- Stack config fields: <https://docs.rs/komodo_client/latest/komodo_client/entities/stack/struct.StackConfig.html>
-- Homepage Komodo widget: <https://gethomepage.dev/widgets/services/komodo/>
+- Komodo: <https://komo.do/docs/intro>, <https://komo.do/docs/setup/connect-servers>,
+  <https://komo.do/docs/deploy/compose>, <https://komo.do/docs/setup/backup>
+- Releases (v2.0.0 outbound Periphery and key pairs, v2.3.4 latest):
+  <https://github.com/moghtech/komodo/releases>
+- Stack config: <https://docs.rs/komodo_client/latest/komodo_client/entities/stack/struct.StackConfig.html>
+- Deploy-if-changed logic: <https://github.com/moghtech/komodo/blob/v2.3.4/bin/core/src/api/execute/stack.rs>
 - Migration write-up: <https://blog.foxxmd.dev/posts/migrating-to-komodo/>
