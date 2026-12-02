@@ -151,9 +151,12 @@ leave the VPS out. Nothing else in this plan depends on it.
      first person to sign up becomes super-admin.
    - `KOMODO_DATABASE_ADDRESS=mongo:27017`, plus `KOMODO_DATABASE_USERNAME` and
      `KOMODO_DATABASE_PASSWORD` matching MongoDB's init credentials. Start from
-     upstream's `compose/mongo.compose.yaml`.
+     upstream's `compose/mongo.compose.yaml`. Drop its bundled `periphery` service
+   and its `0.0.0.0` port.
 
-   Start it with `docker compose up -d`.
+   Start it with `docker compose --env-file compose.env up -d` from `docker/komodo`.
+   Upstream's layout needs `compose.env` both as Core's `env_file` and for
+   interpolation.
 2. Check that the admin can log in through `ssh -L 9120:127.0.0.1:9120 <vm>`.
 3. Install Periphery (systemd) on the VM with an onboarding key and
    `--core-address=http://127.0.0.1:9120`. The installer doesn't enable the service
@@ -209,8 +212,10 @@ needs **two** env files:
 
 - Portainer's root `stack.env`, passed to `--env-file`;
 - `docker/immich/stack.env`, which its services load with `env_file:` from next to
-  the compose file. `--env-file` doesn't satisfy that. Test each saved copy with `docker compose ... config` before
-the cutover.
+  the compose file. `--env-file` doesn't satisfy that.
+
+Test each saved copy, for every stack, with `docker compose ... config` before the
+cutover.
 
 Don't use the Phase 2 render for this, because it shows the new config. Also don't
 rely on Portainer's git redeploy: it takes a ref, not a bare SHA, so redeploying
@@ -245,7 +250,7 @@ within one interval. That is the same as Portainer GitOps today.
 1. Set up the private link. On the VM, set `net.ipv4.ip_nonlocal_bind=1` in sysctl,
    so Core can still start after a reboot if Docker comes up before the link does.
 2. Add the `<wg-ip>:9120:9120` port to `docker/komodo`, and run
-   `docker compose up -d` again.
+   `docker compose --env-file compose.env up -d` again.
 3. Install Periphery with
    `--core-address=<private Core URL> --connect-as=mailcow --onboarding-key=O-...`,
    then run `sudo systemctl enable periphery`.
