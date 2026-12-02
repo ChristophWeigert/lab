@@ -94,13 +94,20 @@
       matchPackageNames: [
         'docker.io/library/postgres',
       ],
+      // digest updates have no newMajor/newMinor
+      matchUpdateTypes: [
+        'major',
+        'minor',
+        'patch',
+      ],
       changelogUrl: 'https://www.postgresql.org/docs/release/{{{newMajor}}}.{{{newMinor}}}/',
     },
     {
       matchPackageNames: [
         'apache/tika',
       ],
-      changelogUrl: 'https://github.com/apache/tika/blob/main/CHANGES.txt',
+      // main only has 4.x notes; bump this when moving to tika 4
+      changelogUrl: 'https://github.com/apache/tika/blob/branch_3x/CHANGES.txt',
     },
   ],
 }
