@@ -46,15 +46,18 @@ Status: proposal. Nothing in this plan has been applied yet.
 - **Komodo Core** (v2.x, `ghcr.io/moghtech/komodo-core`) and **MongoDB** run in
   a new `docker/komodo/` stack. Pin the tag and the digest, as AGENTS.md requires.
   Publish Core on `127.0.0.1:9120` as well, so an SSH tunnel still reaches it if
-  Traefik is down. Deploy this stack with plain `docker compose`, never from
-  Komodo itself.
+  Traefik is down. Persist Core's `/config/keys` in a volume. Deploy this stack
+  with plain `docker compose`, never from Komodo itself.
 - **Periphery** runs as a **systemd** service on both hosts, as upstream
   recommends. In Komodo v2, Periphery **connects out to Core** using an onboarding
   key and authenticates with a key pair. The VPS therefore needs no inbound port.
   It only needs to reach Core.
-- **How the VPS reaches Core:** use a private link (WireGuard/Tailscale) and point
-  `--core-address` at the VM's private IP. Don't publish Core to the internet for
-  this.
+- **How each Periphery reaches Core:**
+  - The VM's own Periphery uses `http://127.0.0.1:9120`, so it keeps working while
+    Traefik is down.
+  - The VPS uses a private link (WireGuard/Tailscale) and Core's published port
+    on the VM's **private-link IP only** (`<wg-ip>:9120:9120`, never `0.0.0.0`).
+  - Don't publish Core to the internet for this.
 
 ## Key compatibility details
 
@@ -75,13 +78,16 @@ Status: proposal. Nothing in this plan has been applied yet.
    Secrets**, and reference them as `[[NAME]]` in each Stack's environment. Shared
    values such as `DOMAIN` become one global variable.
 4. **Git source.** `repo = ChristophWeigert/lab`, `branch = main`,
-   `run_directory = docker/<service>`. The repo is public, so no git account is
-   needed.
+   `run_directory = docker/<service>`, and **`file_paths` set to the real
+   filename**: either `docker-compose.yaml` or `docker-compose.yml`. Komodo
+   defaults to `compose.yaml`, and the deploy fails if that file is missing. The
+   repo is public, so no git account is needed.
 5. **Image polling off.** Leave `poll_for_updates` and `auto_update` off. Renovate
    owns image updates.
 6. **`DeployStackIfChanged` treats "never deployed by Komodo" as changed.** Any
    batch or scheduled deploy therefore needs an **explicit allowlist** of
-   cut-over stacks. Never use `*`. See Phase 4.
+   cut-over stacks, written as comma-separated names in `pattern`. Never use `*`.
+   See Phase 4.
 
 ## mailcow on the Hetzner VPS
 
@@ -140,11 +146,20 @@ Portainer keeps running, and nothing changes for the existing stacks.
 ### Phase 2: add the stacks without deploying
 
 For each stack, create a Komodo Stack with the settings above. **Don't deploy
-it.** Before cutting a stack over, compare what Komodo would deploy against what
-is running now: the rendered compose (images and digests, volume names, mounts,
-networks, labels) against `docker inspect` of the running containers. A mismatch
-usually means a missing variable, or a repo that has drifted from what Portainer
-deployed.
+it.** Komodo can only show the rendered config after a deploy, so render it
+yourself before the cutover:
+
+1. On the VM, check out the commit you intend to deploy.
+2. Write the Stack's effective environment to `stack.env`.
+3. Run
+   `docker compose -p <project> -f <file> --env-file stack.env config`.
+4. Compare the output against `docker inspect` of the running containers: images
+   and digests, volume names, mounts, networks, labels.
+5. Fix any differences. A difference usually means a missing variable, or a repo
+   that has drifted from what Portainer deployed.
+
+Set the Stack's `commit` to the verified SHA for the first deploy, so a Renovate
+merge in between can't change what goes live. Clear the pin after the cutover.
 
 ### Phase 3: cut over one stack at a time
 
@@ -162,16 +177,28 @@ authentik, and **traefik last**:
 Before the authentik and traefik cutovers, check that you can log in to Komodo with
 the local admin through `ssh -L 9120:127.0.0.1:9120 <vm>`.
 
-**Rollback for one stack:** take it out of the Phase 4 allowlist, and turn off any
-Komodo automation for it. *Don't* delete the Komodo Stack while it is running,
-because that can run `compose down`. Then redeploy it from Portainer using the
-recorded commit and env, and turn Portainer's GitOps setting back on.
+**Before each cutover**, save a deployable copy of the current config. That is
+the rendered `config` output from Phase 2, or the editor text for web-editor
+stacks. Portainer's git redeploy takes a ref, not a bare SHA, so redeploying the
+branch could bring back the broken change.
+
+**Rollback for one stack:**
+
+1. Pause the Phase 4 Procedure, and let any running deploy finish.
+2. Take the stack out of the allowlist.
+3. Redeploy the saved config under the same project, from Portainer or with
+   `docker compose -p <project> up -d`.
+4. Turn Portainer GitOps back on only once its tracked ref points at a good
+   config.
+
+To remove the Komodo Stack afterwards, first clear its Server, then delete it.
+Deleting a Stack that is still attached and running runs `compose down`.
 
 ### Phase 4: deploy on merge
 
 Create a scheduled **Procedure** (for example every 15 min) that runs
-`BatchDeployStackIfChanged` on an **explicit allowlist**, a list of names or a
-`gitops` tag, containing only stacks that are already cut over. Never include
+`BatchDeployStackIfChanged` on an **explicit allowlist**: the names, comma-separated,
+in `pattern`, containing only stacks that are already cut over. Never include
 `komodo`, `portainer`, or anything on the mailcow Server. Add each stack to the
 list after its Phase 3 cutover. Renovate automerges, so a merged change goes live
 within one interval. That is the same as Portainer GitOps today.
@@ -185,9 +212,10 @@ within one interval. That is the same as Portainer GitOps today.
 
 ### Phase 6: decommission Portainer
 
-1. Back up Komodo's MongoDB and Periphery keys, and test the restore once. Take a
-   final Portainer backup.
-2. `docker compose -f docker/portainer/docker-compose.yaml down` (**without
+1. Back up Komodo's MongoDB, Core's `/config/keys` and both Periphery keys.
+   Test the restore once, and check that both servers reconnect. Take a final
+   Portainer backup.
+2. `docker compose -p <portainer project from Phase 0> down` (**without
    `-v`**). This stops Portainer only, and the stacks keep running.
 3. Keep the `portainer_data` volume for about 30 days, then remove it.
 4. Remove `docker/portainer/` and the Portainer mentions in `README.md`. Cancel the
@@ -209,7 +237,7 @@ within one interval. That is the same as Portainer GitOps today.
 | Portainer and Komodo both deploy the same stack | Turn off Portainer GitOps before the Komodo deploy, and keep the Phase 4 allowlist |
 | Scheduled job deploys mailcow or an uncut stack | mailcow is Server-only, and the Procedure uses an explicit allowlist |
 | Locked out by a Traefik or Authentik change | Local admin over the `127.0.0.1:9120` SSH tunnel |
-| Immich loses settings from `stack.env` | Copy the literals into the Komodo environment (detail 2) |
+| Immich loses settings from `stack.env` | Copy the literals into the Komodo environment (detail 2). Later edits to immich's settings go into Komodo, not the repo file |
 
 ## Open questions
 
