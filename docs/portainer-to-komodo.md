@@ -143,7 +143,10 @@ the repo but not deployed.
    - cliproxy-dashboard and praxisnotiz need `run_build = true`.
      `DeployStackIfChanged` only diffs compose and `config_files`, so it misses
      a change to the build context alone. For cliproxy-dashboard, list its
-     build inputs (`Dockerfile`, `prox.py`, `index.html`) in `config_files`.
+     build inputs in `config_files`, each with `requires = "Redeploy"`. A plain
+     path defaults to `None` and is ignored. For example:
+     `{ path = "prox.py", requires = "Redeploy" }`, and the same for `Dockerfile`
+     and `index.html`.
      praxisnotiz bumps its image tag in `compose.nas.yml` on every release, so
      the diff already catches its releases.
 5. **Image polling.** Leave `poll_for_updates` and `auto_update` off, because
@@ -264,8 +267,13 @@ Start with low-risk stateless stacks (freshrss, mealie, homepage), then the medi
 and *arr stacks, then the stateful ones (paperless, immich, vaultwarden), then
 authentik, and **traefik last**:
 
-1. In Portainer, **turn off every trigger** recorded in Phase 0 for the stack:
-   GitOps auto-update and its webhook.
+1. In Portainer, **turn off every trigger** recorded in Phase 0 for the stack,
+   including its webhook.
+   - Portainer EE polls per git *Source*, and each poll covers every stack linked
+     to that Source. So unlink this stack from git: detach it, or turn off its
+     workflow. Then check that Portainer no longer shows a git source or auto
+     update for it.
+   - Wait until any Source sync that is already running has finished.
 2. In Komodo, click **Deploy**. Compose recreates changed containers (expect a short restart) in the same project,
    with the same volumes and networks.
 3. Check the service through Traefik, its logs, and its Uptime Kuma monitor.
@@ -314,10 +322,14 @@ the branch could bring back the broken change.
    Confirm that the Procedure, any image auto-update, and this stack are all
    idle.
 3. Redeploy the saved copy under the same project:
-   `docker compose -p <project> -f <saved file> [-f <saved file2>] --env-file <saved env> up -d`.
+   `docker compose -p <project> -f <saved file> [-f <saved file2>] --env-file <saved env> up -d --no-build --pull never`.
+   This matters for praxisnotiz: it sets `pull_policy: build`, so a plain `up -d`
+   would rebuild over the `:rollback` tag. Before the cutover, check that each
+   `:rollback` tag resolves to the running image's ID.
 4. Turn the Procedure schedule back on, so the other stacks keep getting updates.
-5. Turn Portainer GitOps back on only once its tracked ref points at a good
-   config.
+5. Re-link the stack to its Portainer git Source only once the tracked ref
+   points at a good config. Check which other stacks that Source still controls
+   before you turn its polling back on.
 
 To remove the Komodo Stack afterwards, first clear its Server, then delete it.
 Deleting a Stack that is still attached and running runs `compose down`.
