@@ -80,7 +80,9 @@ Status: proposal. Nothing in this plan has been applied yet.
    - Values that differ per stack need their own Komodo names, while the compose
      variable name stays the same. For example, set `HOST=[[IMMICH_HOST]]` and
      `HOST=[[GHOST_HOST]]`. `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` need the same
-     treatment for freshrss, mealie and dawarich.
+     treatment for freshrss, mealie and dawarich, and so does `DB_PASSWORD` for
+     immich and grimmory. Postgres keeps the password it was created with, so a
+     wrong value means the app can't log in to its database.
    - Single-quote values that contain `$`, such as
      `BASIC_AUTH='[[BASIC_AUTH]]'`. Otherwise Compose expands the `$` segments of
      the password hash.
@@ -143,12 +145,17 @@ leave the VPS out. Nothing else in this plan depends on it.
 
 1. Add `docker/komodo/docker-compose.yaml` (Core and MongoDB, pinned, on the
    `proxy` network with Traefik labels, and published on `127.0.0.1:9120`). Set
-   `KOMODO_LOCAL_AUTH=true`, because local login is off by default. Start it with
-   `docker compose up -d`.
-2. Create the local admin, and check that you can log in through
-   `ssh -L 9120:127.0.0.1:9120 <vm>`.
-3. Install Periphery (systemd) on the VM with an onboarding key, and check that the
-   Server shows **OK**.
+   these variables:
+   - `KOMODO_LOCAL_AUTH=true`, because local login is off by default.
+   - `KOMODO_INIT_ADMIN_USERNAME` and `KOMODO_INIT_ADMIN_PASSWORD`. Otherwise the
+     first person to sign up becomes super-admin.
+
+   Start it with `docker compose up -d`.
+2. Check that the admin can log in through `ssh -L 9120:127.0.0.1:9120 <vm>`.
+3. Install Periphery (systemd) on the VM with an onboarding key and
+   `--core-address=http://127.0.0.1:9120`. The installer doesn't enable the service
+   at boot, so run `sudo systemctl enable periphery`. Check that the Server shows
+   **OK**.
 4. Create the global Variables and Secrets from the Phase 0 export.
 
 Portainer keeps running, and nothing changes for the existing stacks.
@@ -164,7 +171,7 @@ yourself before the cutover:
 3. Run
    `docker compose -p <project> -f <file> --env-file stack.env config`.
 4. Compare the output against `docker inspect` of the running containers: images
-   and digests, volume names, mounts, networks, labels.
+   and digests, volume names, mounts, networks, labels, **environment**.
 5. Fix any differences. A difference usually means a missing variable, or a repo
    that has drifted from what Portainer deployed.
 
@@ -193,18 +200,25 @@ the local admin through `ssh -L 9120:127.0.0.1:9120 <vm>`.
   web-editor stacks;
 - Portainer's effective env file for that stack.
 
+Keep these files in their original layout, in one directory per stack. Immich's
+services load `env_file: stack.env` from next to the compose file, and `--env-file`
+doesn't satisfy that. Test each saved copy with `docker compose ... config` before
+the cutover.
+
 Don't use the Phase 2 render for this, because it shows the new config. Also don't
 rely on Portainer's git redeploy: it takes a ref, not a bare SHA, so redeploying
 the branch could bring back the broken change.
 
 **Rollback for one stack:**
 
-1. Pause the Phase 4 Procedure, and let any running deploy finish.
-2. Take the stack out of the allowlist. Then turn the Procedure back on, so the
-   other stacks keep getting updates.
+1. In one save, turn off the Phase 4 Procedure's schedule and remove the stack
+   from its allowlist. A run that is already finishing can reschedule itself with
+   the old config.
+2. Wait until no Procedure run and no deploy of this stack is in progress.
 3. Redeploy the saved copy under the same project:
    `docker compose -p <project> -f <saved file> --env-file <saved env> up -d`.
-4. Turn Portainer GitOps back on only once its tracked ref points at a good
+4. Turn the Procedure schedule back on, so the other stacks keep getting updates.
+5. Turn Portainer GitOps back on only once its tracked ref points at a good
    config.
 
 To remove the Komodo Stack afterwards, first clear its Server, then delete it.
@@ -226,7 +240,8 @@ within one interval. That is the same as Portainer GitOps today.
 2. Add the `<wg-ip>:9120:9120` port to `docker/komodo`, and run
    `docker compose up -d` again.
 3. Install Periphery with
-   `--core-address=<private Core URL> --connect-as=mailcow --onboarding-key=O-...`.
+   `--core-address=<private Core URL> --connect-as=mailcow --onboarding-key=O-...`,
+   then run `sudo systemctl enable periphery`.
 4. Turn off auto-prune on that Server. Don't add a Stack.
 
 ### Phase 6: decommission Portainer
