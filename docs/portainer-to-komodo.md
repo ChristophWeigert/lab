@@ -149,6 +149,9 @@ leave the VPS out. Nothing else in this plan depends on it.
    - `KOMODO_LOCAL_AUTH=true`, because local login is off by default.
    - `KOMODO_INIT_ADMIN_USERNAME` and `KOMODO_INIT_ADMIN_PASSWORD`. Otherwise the
      first person to sign up becomes super-admin.
+   - `KOMODO_DATABASE_ADDRESS=mongo:27017`, plus `KOMODO_DATABASE_USERNAME` and
+     `KOMODO_DATABASE_PASSWORD` matching MongoDB's init credentials. Start from
+     upstream's `compose/mongo.compose.yaml`.
 
    Start it with `docker compose up -d`.
 2. Check that the admin can log in through `ssh -L 9120:127.0.0.1:9120 <vm>`.
@@ -198,11 +201,15 @@ the local admin through `ssh -L 9120:127.0.0.1:9120 <vm>`.
 
 - the exact compose files from Portainer's deployed commit, or the editor text for
   web-editor stacks;
-- Portainer's effective env file for that stack.
+- Portainer's effective env file for that stack. For git stacks, Portainer writes
+  this file at the root of its checkout.
 
-Keep these files in their original layout, in one directory per stack. Immich's
-services load `env_file: stack.env` from next to the compose file, and `--env-file`
-doesn't satisfy that. Test each saved copy with `docker compose ... config` before
+Keep these files in their original layout, in one directory per stack. Immich
+needs **two** env files:
+
+- Portainer's root `stack.env`, passed to `--env-file`;
+- `docker/immich/stack.env`, which its services load with `env_file:` from next to
+  the compose file. `--env-file` doesn't satisfy that. Test each saved copy with `docker compose ... config` before
 the cutover.
 
 Don't use the Phase 2 render for this, because it shows the new config. Also don't
@@ -211,10 +218,10 @@ the branch could bring back the broken change.
 
 **Rollback for one stack:**
 
-1. In one save, turn off the Phase 4 Procedure's schedule and remove the stack
-   from its allowlist. A run that is already finishing can reschedule itself with
-   the old config.
-2. Wait until no Procedure run and no deploy of this stack is in progress.
+1. Wait until the Phase 4 Procedure is idle, because Komodo rejects edits while it
+   runs ("Procedure busy"). Then, in one save, turn off its schedule and remove the
+   stack from its allowlist. If a run starts first, wait and retry the save.
+2. Confirm that the Procedure and this stack are both idle.
 3. Redeploy the saved copy under the same project:
    `docker compose -p <project> -f <saved file> --env-file <saved env> up -d`.
 4. Turn the Procedure schedule back on, so the other stacks keep getting updates.
