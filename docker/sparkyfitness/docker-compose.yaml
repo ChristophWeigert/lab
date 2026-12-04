@@ -1,0 +1,86 @@
+# Portainer stack env:
+#   DOMAIN
+#   SPARKY_FITNESS_DB_PASSWORD         (openssl rand -hex 24)
+#   SPARKY_FITNESS_API_ENCRYPTION_KEY  (openssl rand -hex 32)
+#   BETTER_AUTH_SECRET                 (openssl rand -base64 32, never change it later)
+networks:
+  sparkyfitness:
+  proxy:
+    external: true
+
+volumes:
+  sparkyfitness-db:
+  sparkyfitness-backup:
+  sparkyfitness-uploads:
+
+services:
+  sparkyfitness-db:
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    container_name: sparkyfitness-db
+    restart: always
+    environment:
+      POSTGRES_DB: sparkyfitness_db
+      POSTGRES_USER: sparky
+      POSTGRES_PASSWORD: ${SPARKY_FITNESS_DB_PASSWORD:?}
+    volumes:
+      - sparkyfitness-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - sparkyfitness
+
+  sparkyfitness-server:
+    image: codewithcj/sparkyfitness_server:v1.13.2@sha256:4fb4dbf6b10683c838141574bfe01cd64e0793a321a1c0b3c8f2d9c60e2c043c
+    container_name: sparkyfitness-server
+    restart: always
+    environment:
+      SPARKY_FITNESS_DB_HOST: sparkyfitness-db
+      SPARKY_FITNESS_DB_PORT: 5432
+      SPARKY_FITNESS_DB_NAME: sparkyfitness_db
+      SPARKY_FITNESS_DB_USER: sparky
+      SPARKY_FITNESS_DB_PASSWORD: ${SPARKY_FITNESS_DB_PASSWORD:?}
+      SPARKY_FITNESS_FRONTEND_URL: https://sparkyfitness.$DOMAIN
+      SPARKY_FITNESS_API_ENCRYPTION_KEY: ${SPARKY_FITNESS_API_ENCRYPTION_KEY:?}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      NODE_ENV: production
+      TZ: Europe/Berlin
+      SPARKY_FITNESS_LOG_LEVEL: ERROR
+      SPARKY_FITNESS_SERVER_PORT: 3010
+      # Traefik + the bundled frontend nginx.
+      SPARKY_FITNESS_TRUSTED_PROXY_HOPS: 2
+    volumes:
+      - sparkyfitness-backup:/app/SparkyFitnessServer/backup
+      - sparkyfitness-uploads:/app/SparkyFitnessServer/uploads
+    depends_on:
+      sparkyfitness-db:
+        condition: service_healthy
+    networks:
+      - sparkyfitness
+
+  sparkyfitness-frontend:
+    image: codewithcj/sparkyfitness:v1.13.2@sha256:155cb6ad2cc0de06007199f5ba7628c37bdeedbe10068527d855e6f2fc961837
+    container_name: sparkyfitness-frontend
+    restart: always
+    environment:
+      SPARKY_FITNESS_FRONTEND_URL: https://sparkyfitness.$DOMAIN
+      SPARKY_FITNESS_SERVER_HOST: sparkyfitness-server
+      SPARKY_FITNESS_SERVER_PORT: 3010
+    depends_on:
+      - sparkyfitness-server
+    networks:
+      - sparkyfitness
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.sparkyfitness.entrypoints: "websecure"
+      traefik.http.routers.sparkyfitness.rule: "Host(`sparkyfitness.$DOMAIN`)"
+      traefik.http.routers.sparkyfitness.tls: "true"
+      traefik.http.routers.sparkyfitness.tls.certresolver: "production"
+      traefik.http.routers.sparkyfitness.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.sparkyfitness.tls.domains[0].sans: "*.$DOMAIN"
+      traefik.http.services.sparkyfitness.loadbalancer.server.port: "80"
+      traefik.docker.network: "proxy"
