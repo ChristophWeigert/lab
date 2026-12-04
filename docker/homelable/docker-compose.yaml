@@ -1,0 +1,57 @@
+# Portainer stack env:
+#   DOMAIN
+#   HOMELABLE_SECRET_KEY     (openssl rand -hex 32)
+#   HOMELABLE_PASSWORD_HASH  bcrypt hash for user "admin", entered WITH single quotes ('$2b$12$...'),
+#     or Portainer's stack.env expands the $ parts and login fails. Generate with e.g.
+#     docker run --rm python:3-alpine sh -c "pip -q install bcrypt && python -c \"import bcrypt; print(bcrypt.hashpw(b'PASSWORD', bcrypt.gensalt()).decode())\""
+#   HOMELABLE_SCANNER_RANGES (optional, default ["192.168.1.0/24"])
+networks:
+  homelable:
+  proxy:
+    external: true
+
+volumes:
+  homelable-data:
+
+services:
+  homelable-backend:
+    image: ghcr.io/pouzor/homelable-backend:3.8.0@sha256:f4f8b8061af27084c793803614e0009f3440fbbf7cc12033438868a86452d60a
+    container_name: homelable-backend
+    restart: always
+    environment:
+      SECRET_KEY: ${HOMELABLE_SECRET_KEY:?}
+      SQLITE_PATH: /app/data/homelab.db
+      CORS_ORIGINS: '["https://homelable.$DOMAIN"]'
+      AUTH_MODE: local
+      AUTH_USERNAME: admin
+      AUTH_PASSWORD_HASH: ${HOMELABLE_PASSWORD_HASH:?}
+      SCANNER_RANGES: ${HOMELABLE_SCANNER_RANGES:-["192.168.1.0/24"]}
+    volumes:
+      - homelable-data:/app/data
+    cap_add:
+      - NET_RAW
+    networks:
+      - homelable
+
+  homelable-frontend:
+    image: ghcr.io/pouzor/homelable-frontend:3.8.0@sha256:629a18054f13b54e9c6dfbab059aca27bbf4bcc083a8366d43706d59aa5c6520
+    container_name: homelable-frontend
+    restart: always
+    environment:
+      # The image default "backend:8000" is ambiguous on the shared proxy network.
+      BACKEND_UPSTREAM: homelable-backend:8000
+    depends_on:
+      - homelable-backend
+    networks:
+      - homelable
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.homelable.entrypoints: "websecure"
+      traefik.http.routers.homelable.rule: "Host(`homelable.$DOMAIN`)"
+      traefik.http.routers.homelable.tls: "true"
+      traefik.http.routers.homelable.tls.certresolver: "production"
+      traefik.http.routers.homelable.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.homelable.tls.domains[0].sans: "*.$DOMAIN"
+      traefik.http.services.homelable.loadbalancer.server.port: "80"
+      traefik.docker.network: "proxy"
