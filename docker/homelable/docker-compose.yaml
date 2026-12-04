@@ -1,7 +1,8 @@
 # Portainer stack env:
 #   DOMAIN
 #   HOMELABLE_SECRET_KEY     (openssl rand -hex 32)
-#   HOMELABLE_PASSWORD_HASH  bcrypt hash for user "admin", e.g.
+#   HOMELABLE_PASSWORD_HASH  bcrypt hash for user "admin", entered WITH single quotes ('$2b$12$...'),
+#     or Portainer's stack.env expands the $ parts and login fails. Generate with e.g.
 #     docker run --rm python:3-alpine sh -c "pip -q install bcrypt && python -c \"import bcrypt; print(bcrypt.hashpw(b'PASSWORD', bcrypt.gensalt()).decode())\""
 #   HOMELABLE_SCANNER_RANGES (optional, default ["192.168.1.0/24"])
 networks:

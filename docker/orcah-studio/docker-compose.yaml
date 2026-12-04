@@ -4,6 +4,8 @@
 #   ORCAH_SESSION_SECRET    (openssl rand -hex 32)
 #   ORCAH_ENCRYPTION_KEY    (openssl rand -base64 32)
 #   ORCAH_MEDIA_VISIBLE_FOLDERS (optional, comma-separated folders under the media share)
+# The media share is mounted read-only: add existing folders of clips. "Import demo videos"
+# and .mxf transcoding write next to the source and fail here.
 x-orcah-env: &orcah-env
   SESSION_SECRET: ${ORCAH_SESSION_SECRET:?}
   ENCRYPTION_KEY: ${ORCAH_ENCRYPTION_KEY:?}
