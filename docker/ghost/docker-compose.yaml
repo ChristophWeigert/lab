@@ -23,7 +23,7 @@ services:
       NODE_ENV: "production"
       GHOST_INSTALL: "/var/lib/ghost"
       GHOST_CONTENT: "/var/lib/ghost/content"
-    image: "ghost:6.80.0@sha256:44f7832a2790c1284d7750ea7a1a0b6ca9309dec599c04cf6e8337f4b1dadf5d"
+    image: "ghost:6.81.2@sha256:887997f410d2faed15c941ce4d6bea3c44567aedd705b3b71bd8d39f9070c4ae"
     networks:
       - proxy
     labels:
