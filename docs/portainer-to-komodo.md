@@ -388,7 +388,9 @@ needs **two** env files:
   the compose file. `--env-file` doesn't satisfy that.
 
 Test each saved copy, for every stack, with `docker compose ... config` before the
-cutover.
+cutover. For praxisnotiz, also check that both saved files match the running
+0.5.0 containers. Portainer's checkout may already be at 0.6.0; if so, recover
+the files from the commit 0.5.0 was deployed from.
 
 Don't use the Phase 2 render for this, because it shows the new config. Also don't
 rely on Portainer's git redeploy: it takes a ref, not a bare SHA, so redeploying
