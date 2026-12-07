@@ -16,6 +16,40 @@ Status: proposal. Nothing in this plan has been applied yet.
   recreates that stack's containers once, so plan for a short restart of each
   service.
 
+## Where to start
+
+Only Phases 2 and 3 are per stack. Everything else happens once.
+
+| Phase | Once or per stack | Restarts a service? |
+| --- | --- | --- |
+| 0: backups and env export | once | no |
+| 1: install Core, MongoDB and Periphery on the VM | once | no |
+| 2: create the Komodo Stack and compare its rendered config | per stack, right before its cutover | no |
+| 3: save a rollback copy, stop Portainer's triggers, deploy from Komodo | per stack | yes, once |
+| 4: scheduled deploy Procedure | create after the first cutover, then add each stack | no |
+| 5: add the VPS | once, any time after Phase 1 | no |
+| 6: remove Portainer | once, after the last stack | no |
+
+First session, in order:
+
+1. **Phase 0**, steps 1, 3 and 5. If Proxmox can snapshot the VM, take one
+   (open question 1).
+2. **Phase 1.** Add `docker/komodo/` to the repo, start it by hand on the VM, and
+   install Periphery. Then create the git account, the `ghcr.io` registry account
+   and the Variables and Secrets.
+3. **Pilot: freshrss.** It is stateless and on the `lab` Source.
+   - Phase 2: pin the Stack's `commit` to the SHA Portainer runs now, taken from
+     the container's `com.docker.compose.project.working_dir` label. Komodo then
+     deploys the same compose file, and the render differs only where the
+     environment does.
+   - Phase 3: turning off polling on the `lab` Source also stops Portainer
+     deploys for the other 24 lab stacks. Renovate can keep merging. Each stack
+     picks up those merges after its own cutover, when you clear its pin.
+4. **Phase 4:** create the Procedure with `pattern = freshrss`, then clear
+   freshrss's pin.
+5. Continue in the Phase 3 order, a few stacks per session, to keep the window
+   in which lab stacks get no updates short.
+
 ## Current state (inventoried on the VM, 2026-12-02)
 
 | Item | Today |
