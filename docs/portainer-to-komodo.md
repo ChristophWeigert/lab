@@ -56,7 +56,7 @@ First session, in order:
    4. Turn off the Stack's `auto_pull` (on by default) for this deploy, so a
       moving tag isn't pulled fresh. Check that each local tag's image ID
       equals the running container's; if not, this deploy is an update. Use
-      that same SHA for the rollback copy. Deploy and check.
+      the step-2 SHA for the rollback copy. Deploy and check.
 4. **Catch up.** Take the current head of the Stack's branch, review what
    changed since the pinned SHA, and re-run the Phase 2 render if it is more
    than image tags. Pin that reviewed SHA, turn `auto_pull` back on, **Deploy**,
@@ -74,8 +74,10 @@ First session, in order:
    - cliproxy-dashboard and praxisnotiz build locally, so every deploy rebuilds
      and their cutover is never zero-change. Keep `auto_pull` off on both.
      praxisnotiz runs 0.5.0, but its source is at 0.6.0: pin and render the
-     reviewed 0.6.0 commit for its first deploy, skip the catch-up, and keep the
-     `:rollback` image, the saved 0.5.0 files and a volume backup for rollback.
+     reviewed 0.6.0 commit for its first deploy, and keep the `:rollback`
+     image, the saved 0.5.0 files and a volume backup for rollback. Skip the
+     catch-up only if that commit is still the branch head. Either way, clear
+     the pin once it checks out, then add it to `pattern`.
 
    Keep the window short: the other 24 lab stacks get no scheduled Portainer
    deploys while `lab` polling is off (Phase 3 step 1). Do a few stacks per
@@ -373,7 +375,8 @@ the local admin through `ssh -L 9120:127.0.0.1:9120 <vm>`.
   - Web-editor stacks: copy the editor text.
 - An env file built from the Phase 0 export of that stack's values.
 - The running **image**, for stacks whose tag moves or is built locally
-  (website-katharina, adguardhome, mqtt, cliproxy-dashboard, praxisnotiz). Run
+  or isn't pinned by digest (website-katharina, adguardhome, mqtt, pssi,
+  cliproxy-dashboard, praxisnotiz). Run
   `docker tag <running image id> <name>:rollback` and point the saved compose at
   that tag. Otherwise rollback pulls or rebuilds the image that just failed.
 
@@ -403,7 +406,9 @@ the branch could bring back the broken change.
    `docker compose -p <project> -f <saved file> [-f <saved file2>] --env-file <saved env> up -d --no-build --pull never`.
    This matters for praxisnotiz: it sets `pull_policy: build`, so a plain `up -d`
    would rebuild over the `:rollback` tag. Before the cutover, check that each
-   `:rollback` tag resolves to the running image's ID.
+   `:rollback` tag resolves to the running image's ID. If the failed deploy was
+   an upgrade that may have migrated data (praxisnotiz 0.6.0), stop the stack
+   and restore its volume backup before this step.
 4. If the Procedure's schedule was on before step 1 and its allowlist still has
    stacks in it, turn it back on, so the other stacks keep getting updates. Never
    re-enable it with an empty `pattern`.
