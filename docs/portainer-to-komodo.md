@@ -13,8 +13,8 @@ Status: proposal. Nothing in this plan has been applied yet.
   mailcow's `update.sh`, called by the existing Ansible/Semaphore playbooks, stays
   the only thing that deploys it.
 - The move happens one stack at a time, and no data is copied. Each cutover
-  recreates that stack's containers once, so plan for a short restart of each
-  service.
+  recreates that stack's containers once, plus once more if the catch-up
+  deploy has changes, so plan for a short restart of each service.
 
 ## Where to start
 
@@ -47,17 +47,31 @@ First session, in order:
    2. Only then read the SHA Portainer runs, from the
       `com.docker.compose.project.working_dir` label
       (`/data/compose/<id>/<sha>/...`). If the stack's containers show different
-      SHAs, use the newest one.
+      SHAs, take the newest, and let the Phase 2 diff against **every** running
+      container prove it. Resolve any mismatch before going on.
    3. Pin the Stack's `commit` to it, and do the Phase 2 render against that
-      SHA. The compose file is then the one already running, so the diff
-      should show only environment differences.
-   4. Deploy and check.
-4. **Catch up.** Clear the pin, look at what changed on `main` since that SHA,
-   click **Deploy** yourself, and check again.
-5. **Phase 4:** create the Procedure with `pattern = freshrss`.
-6. Continue in the Phase 3 order with the same steps 3–5, a few stacks per
-   session. The other 24 lab stacks get no deploys while `lab` polling is off
-   (Phase 3 step 1), so keep the window short.
+      SHA. The compose file is then the one already running, so it should
+      differ only in Compose's own labels (`working_dir`, config and env file
+      paths). Fix any environment difference before deploying. For moving tags
+      and local builds, compare image IDs too.
+   4. Use that same SHA for the rollback copy. Deploy and check.
+4. **Catch up.** Take the current head of the Stack's branch, review what
+   changed since the pinned SHA, and re-run the Phase 2 render if it is more
+   than image tags. Pin that reviewed SHA, **Deploy**, and check again.
+5. **Phase 4:** clear the pin, then create the Procedure with
+   `pattern = freshrss`.
+6. Every later stack repeats steps 3–4, then gets appended to the Procedure's
+   `pattern`. Differences:
+   - Private-repo stacks: turn off **their own** Source. Read the SHA from their
+     checkout under `portainer_data/_data/compose/<id>/` (or compare against the
+     files there).
+   - hermes: use `feat/hermes`, not `main`.
+   - adguardhome and mqtt: no SHA, pin or catch-up. Render the editor text, or
+     the repo copy if open question 4 moves them.
+
+   Keep the window short: the other 24 lab stacks get no scheduled Portainer
+   deploys while `lab` polling is off (Phase 3 step 1). Do a few stacks per
+   session.
 
 ## Current state (inventoried on the VM, 2026-12-02)
 
@@ -303,9 +317,9 @@ yourself before the cutover:
    that has drifted from what Portainer deployed.
 
 Set the Stack's `commit` to the verified SHA for the first deploy, so a Renovate
-merge in between can't change what goes live. Clear the pin and deploy the
-catch-up by hand after the cutover, before you add the stack to the Phase 4
-allowlist.
+merge in between can't change what goes live. After the cutover, deploy the
+catch-up by hand (*Where to start* step 4), then clear the pin and add the stack
+to the Phase 4 allowlist.
 
 ### Phase 3: cut over one stack at a time
 
@@ -323,7 +337,7 @@ authentik, and **traefik last**:
    - Do this before the first cutover from that Source, and leave it off for the
      whole migration window.
    - Trade-off for `lab`: stacks not yet cut over stop getting Renovate deploys.
-     Either let merges wait and pick them up at each stack's cutover (see
+     Either let merges wait and pick them up at each stack's catch-up deploy (see
      *Where to start*), pause Renovate automerge for the window, or redeploy
      those stacks by hand in Portainer. A hand redeploy changes the running SHA,
      so re-read it before that stack's cutover.
@@ -341,7 +355,7 @@ the local admin through `ssh -L 9120:127.0.0.1:9120 <vm>`.
 
 - The exact compose files from Portainer's deployed commit:
   - For lab stacks, Portainer has already deleted that checkout from disk. Take
-    the SHA from the container's `com.docker.compose.project.working_dir` label
+    the SHA you pin (*Where to start* step 3), from the `com.docker.compose.project.working_dir` label
     (`/data/compose/<id>/<sha>/...`), and run
     `git show <sha>:docker/<folder>/<file>` in this repo.
   - The non-lab stacks and hermes still have their files under
