@@ -13,8 +13,8 @@ Status: proposal. Nothing in this plan has been applied yet.
   mailcow's `update.sh`, called by the existing Ansible/Semaphore playbooks, stays
   the only thing that deploys it.
 - The move happens one stack at a time, and no data is copied. Each cutover
-  recreates that stack's containers once, plus once more if the catch-up
-  deploy has changes, so plan for a short restart of each service.
+  can restart that stack's containers, and its catch-up deploy can restart
+  them again, so plan for a short restart of each service.
 
 ## Where to start
 
@@ -52,22 +52,27 @@ First session, in order:
    3. Pin the Stack's `commit` to it, and do the Phase 2 render against that
       SHA. The compose file is then the one already running, so it should
       differ only in Compose's own labels (`working_dir`, config and env file
-      paths). Fix any environment difference before deploying. For moving tags
-      and local builds, compare image IDs too.
-   4. Use that same SHA for the rollback copy. Deploy and check.
+      paths). Fix any environment difference before deploying.
+   4. Turn off the Stack's `auto_pull` (on by default) for this deploy, so a
+      moving tag isn't pulled fresh. Use that same SHA for the rollback copy.
+      Deploy and check.
 4. **Catch up.** Take the current head of the Stack's branch, review what
    changed since the pinned SHA, and re-run the Phase 2 render if it is more
-   than image tags. Pin that reviewed SHA, **Deploy**, and check again.
-5. **Phase 4:** clear the pin, then create the Procedure with
-   `pattern = freshrss`.
+   than image tags. Pin that reviewed SHA, turn `auto_pull` back on, **Deploy**,
+   and check again. Then clear the pin.
+5. **Phase 4:** create the Procedure with `pattern = freshrss`.
 6. Every later stack repeats steps 3–4, then gets appended to the Procedure's
    `pattern`. Differences:
    - Private-repo stacks: turn off **their own** Source. Read the SHA from their
      checkout under `portainer_data/_data/compose/<id>/` (or compare against the
      files there).
    - hermes: use `feat/hermes`, not `main`.
-   - adguardhome and mqtt: no SHA, pin or catch-up. Render the editor text, or
-     the repo copy if open question 4 moves them.
+   - adguardhome and mqtt: no SHA, pin or catch-up. Render the editor text. If
+     open question 4 moves them into the repo first, treat them like lab stacks.
+   - cliproxy-dashboard and praxisnotiz build locally, so every deploy rebuilds
+     and their cutover is never zero-change. Keep `auto_pull` off on both, and
+     rely on the `:rollback` image. praxisnotiz's cutover is its 0.5.0 → 0.6.0
+     upgrade.
 
    Keep the window short: the other 24 lab stacks get no scheduled Portainer
    deploys while `lab` polling is off (Phase 3 step 1). Do a few stacks per
@@ -197,7 +202,8 @@ the repo but not deployed.
      token with read-only access to `website-katharina`, `pssi-scan`,
      `prox-dashboard` and `praxisnotiz`.
    - praxisnotiz takes both compose files in `file_paths`.
-   - cliproxy-dashboard and praxisnotiz need `run_build = true`.
+   - cliproxy-dashboard and praxisnotiz need `run_build = true` and
+     `auto_pull = false`, because a pull fails on a locally built image.
      `DeployStackIfChanged` only diffs compose and `config_files`, so it misses
      a change to the build context alone. For cliproxy-dashboard, list its
      build inputs in `config_files`, each with `requires = "Redeploy"`. A plain
@@ -208,7 +214,7 @@ the repo but not deployed.
      the diff already catches its releases.
 5. **Image polling.** Leave `poll_for_updates` and `auto_update` off, because
    Renovate owns image updates. The one exception is website-katharina: it deploys
-   a moving `:main` tag, so set `auto_pull = true` on that Stack. Turn on
+   a moving `:main` tag, so keep `auto_pull` on (the default) on that Stack. Turn on
    `poll_for_updates` and `auto_update` **only after its Phase 3 cutover**.
    Otherwise Komodo's image poller can redeploy it while Portainer still owns
    it. Komodo checks for new images once a day by default, not every 5 min.
@@ -316,7 +322,7 @@ yourself before the cutover:
 5. Fix any differences. A difference usually means a missing variable, or a repo
    that has drifted from what Portainer deployed.
 
-Set the Stack's `commit` to the verified SHA for the first deploy, so a Renovate
+For git-backed Stacks, set `commit` to the verified SHA for the first deploy, so a Renovate
 merge in between can't change what goes live. After the cutover, deploy the
 catch-up by hand (*Where to start* step 4), then clear the pin and add the stack
 to the Phase 4 allowlist.
@@ -414,7 +420,7 @@ polling today. It runs
 `BatchDeployStackIfChanged` on an **explicit allowlist**: the names, comma-separated,
 in `pattern`, containing only stacks that are already cut over. Never include
 `komodo`, `portainer`, or anything on the mailcow Server. Add each stack to the
-list after its Phase 3 cutover and its catch-up deploy, with the pin cleared. Renovate automerges, so a merged change goes live
+list after its Phase 3 cutover, its catch-up deploy and clearing its pin (git-backed stacks). Renovate automerges, so a merged change goes live
 within one interval. That is the same as Portainer GitOps today.
 
 ### Phase 5: add the Hetzner VPS
