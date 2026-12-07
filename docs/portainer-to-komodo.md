@@ -54,8 +54,9 @@ First session, in order:
       differ only in Compose's own labels (`working_dir`, config and env file
       paths). Fix any environment difference before deploying.
    4. Turn off the Stack's `auto_pull` (on by default) for this deploy, so a
-      moving tag isn't pulled fresh. Use that same SHA for the rollback copy.
-      Deploy and check.
+      moving tag isn't pulled fresh. Check that each local tag's image ID
+      equals the running container's; if not, this deploy is an update. Use
+      that same SHA for the rollback copy. Deploy and check.
 4. **Catch up.** Take the current head of the Stack's branch, review what
    changed since the pinned SHA, and re-run the Phase 2 render if it is more
    than image tags. Pin that reviewed SHA, turn `auto_pull` back on, **Deploy**,
@@ -67,12 +68,14 @@ First session, in order:
      checkout under `portainer_data/_data/compose/<id>/` (or compare against the
      files there).
    - hermes: use `feat/hermes`, not `main`.
-   - adguardhome and mqtt: no SHA, pin or catch-up. Render the editor text. If
-     open question 4 moves them into the repo first, treat them like lab stacks.
+   - adguardhome and mqtt: no SHA, pin or catch-up, and leave `auto_pull` off
+     (their tags are unpinned). Render the editor text. If open question 4
+     moves them into the repo first, treat them like lab stacks.
    - cliproxy-dashboard and praxisnotiz build locally, so every deploy rebuilds
-     and their cutover is never zero-change. Keep `auto_pull` off on both, and
-     rely on the `:rollback` image. praxisnotiz's cutover is its 0.5.0 → 0.6.0
-     upgrade.
+     and their cutover is never zero-change. Keep `auto_pull` off on both.
+     praxisnotiz runs 0.5.0, but its source is at 0.6.0: pin and render the
+     reviewed 0.6.0 commit for its first deploy, skip the catch-up, and keep the
+     `:rollback` image, the saved 0.5.0 files and a volume backup for rollback.
 
    Keep the window short: the other 24 lab stacks get no scheduled Portainer
    deploys while `lab` polling is off (Phase 3 step 1). Do a few stacks per
@@ -203,7 +206,8 @@ the repo but not deployed.
      `prox-dashboard` and `praxisnotiz`.
    - praxisnotiz takes both compose files in `file_paths`.
    - cliproxy-dashboard and praxisnotiz need `run_build = true` and
-     `auto_pull = false`, because a pull fails on a locally built image.
+     `auto_pull = false`. Komodo documents that `auto_pull` fails on a locally
+     built image.
      `DeployStackIfChanged` only diffs compose and `config_files`, so it misses
      a change to the build context alone. For cliproxy-dashboard, list its
      build inputs in `config_files`, each with `requires = "Redeploy"`. A plain
