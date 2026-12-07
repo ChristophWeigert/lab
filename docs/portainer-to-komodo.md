@@ -18,37 +18,46 @@ Status: proposal. Nothing in this plan has been applied yet.
 
 ## Where to start
 
-Only Phases 2 and 3 are per stack. Everything else happens once.
+Per stack: Phases 2 and 3, and adding the stack to the Phase 4 allowlist.
+Once per git Source: turning off its polling (Phase 3 step 1). Everything else
+happens once.
 
 | Phase | Once or per stack | Restarts a service? |
 | --- | --- | --- |
-| 0: backups and env export | once | no |
+| 0: backups, env export, trigger list | once | no |
 | 1: install Core, MongoDB and Periphery on the VM | once | no |
 | 2: create the Komodo Stack and compare its rendered config | per stack, right before its cutover | no |
-| 3: save a rollback copy, stop Portainer's triggers, deploy from Komodo | per stack | yes, once |
-| 4: scheduled deploy Procedure | create after the first cutover, then add each stack | no |
-| 5: add the VPS | once, any time after Phase 1 | no |
+| 3: save a rollback copy, stop Portainer's triggers, deploy from Komodo | per stack | yes |
+| 4: scheduled deploy Procedure | create once, then add each stack after its cutover | yes, whenever a merge changes an allowlisted stack |
+| 5: add the VPS | once, any time after Phase 1 | Komodo Core only |
 | 6: remove Portainer | once, after the last stack | no |
 
 First session, in order:
 
-1. **Phase 0**, steps 1, 3 and 5. If Proxmox can snapshot the VM, take one
-   (open question 1).
-2. **Phase 1.** Add `docker/komodo/` to the repo, start it by hand on the VM, and
-   install Periphery. Then create the git account, the `ghcr.io` registry account
-   and the Variables and Secrets.
-3. **Pilot: freshrss.** It is stateless and on the `lab` Source.
-   - Phase 2: pin the Stack's `commit` to the SHA Portainer runs now, taken from
-     the container's `com.docker.compose.project.working_dir` label. Komodo then
-     deploys the same compose file, and the render differs only where the
-     environment does.
-   - Phase 3: turning off polling on the `lab` Source also stops Portainer
-     deploys for the other 24 lab stacks. Renovate can keep merging. Each stack
-     picks up those merges after its own cutover, when you clear its pin.
-4. **Phase 4:** create the Procedure with `pattern = freshrss`, then clear
-   freshrss's pin.
-5. Continue in the Phase 3 order, a few stacks per session, to keep the window
-   in which lab stacks get no updates short.
+1. **All of Phase 0.** If Proxmox can snapshot the VM, take one (open
+   question 1).
+2. **All of Phase 1.** Don't skip `systemctl enable periphery`, the SSH-tunnel
+   login check, or turning off auto-prune on the VM Server. The git and
+   `ghcr.io` accounts are only needed for the private-repo stacks.
+3. **Pilot: freshrss.** One container, two named volumes (`freshrss_data`,
+   `freshrss_extensions`), nothing else depends on it. Back up its volumes,
+   then do Phases 2 and 3 in full, with one change, a **zero-change cutover**:
+   1. Turn off the `lab` Source's polling and freshrss's triggers, and wait for
+      any running sync.
+   2. Only then read the SHA Portainer runs, from the
+      `com.docker.compose.project.working_dir` label
+      (`/data/compose/<id>/<sha>/...`). If the stack's containers show different
+      SHAs, use the newest one.
+   3. Pin the Stack's `commit` to it, and do the Phase 2 render against that
+      SHA. The compose file is then the one already running, so the diff
+      should show only environment differences.
+   4. Deploy and check.
+4. **Catch up.** Clear the pin, look at what changed on `main` since that SHA,
+   click **Deploy** yourself, and check again.
+5. **Phase 4:** create the Procedure with `pattern = freshrss`.
+6. Continue in the Phase 3 order with the same steps 3–5, a few stacks per
+   session. The other 24 lab stacks get no deploys while `lab` polling is off
+   (Phase 3 step 1), so keep the window short.
 
 ## Current state (inventoried on the VM, 2026-12-02)
 
@@ -294,11 +303,13 @@ yourself before the cutover:
    that has drifted from what Portainer deployed.
 
 Set the Stack's `commit` to the verified SHA for the first deploy, so a Renovate
-merge in between can't change what goes live. Clear the pin after the cutover.
+merge in between can't change what goes live. Clear the pin and deploy the
+catch-up by hand after the cutover, before you add the stack to the Phase 4
+allowlist.
 
 ### Phase 3: cut over one stack at a time
 
-Start with low-risk stateless stacks (freshrss, mealie, homepage), then the media
+Start with low-risk stacks with little state (freshrss, mealie, homepage), then the media
 and *arr stacks, then the stateful ones (paperless, immich, vaultwarden), then
 authentik, and **traefik last**:
 
@@ -312,8 +323,10 @@ authentik, and **traefik last**:
    - Do this before the first cutover from that Source, and leave it off for the
      whole migration window.
    - Trade-off for `lab`: stacks not yet cut over stop getting Renovate deploys.
-     Either pause Renovate automerge for the window, or redeploy those stacks by
-     hand in Portainer.
+     Either let merges wait and pick them up at each stack's cutover (see
+     *Where to start*), pause Renovate automerge for the window, or redeploy
+     those stacks by hand in Portainer. A hand redeploy changes the running SHA,
+     so re-read it before that stack's cutover.
    - Wait until any Source sync that is already running has finished.
 2. In Komodo, click **Deploy**. Compose recreates changed containers (expect a short restart) in the same project,
    with the same volumes and networks.
@@ -387,7 +400,7 @@ polling today. It runs
 `BatchDeployStackIfChanged` on an **explicit allowlist**: the names, comma-separated,
 in `pattern`, containing only stacks that are already cut over. Never include
 `komodo`, `portainer`, or anything on the mailcow Server. Add each stack to the
-list after its Phase 3 cutover. Renovate automerges, so a merged change goes live
+list after its Phase 3 cutover and its catch-up deploy, with the pin cleared. Renovate automerges, so a merged change goes live
 within one interval. That is the same as Portainer GitOps today.
 
 ### Phase 5: add the Hetzner VPS
