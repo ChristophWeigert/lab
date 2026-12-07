@@ -56,10 +56,11 @@ First session, in order:
    4. Turn off the Stack's `auto_pull` (on by default) for this deploy, so a
       moving tag isn't pulled fresh. Check that each local tag's image ID
       equals the running container's; if not, this deploy is an update. Use
-      the step-2 SHA for the rollback copy. Deploy and check.
+      the step-2 SHA for the rollback copy (praxisnotiz: the 0.5.0 commit). Deploy and check.
 4. **Catch up.** Take the current head of the Stack's branch, review what
    changed since the pinned SHA, and re-run the Phase 2 render if it is more
-   than image tags. Pin that reviewed SHA, turn `auto_pull` back on, **Deploy**,
+   than image tags. Pin that reviewed SHA, turn `auto_pull` back on (not for local builds or
+   unpinned tags), **Deploy**,
    and check again. Then clear the pin.
 5. **Phase 4:** create the Procedure with `pattern = freshrss`.
 6. Every later stack repeats steps 3–4, then gets appended to the Procedure's
