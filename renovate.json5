@@ -89,9 +89,37 @@
       ],
       extractVersion: '^(?:version/)?(?<version>.+)$',
     },
+    // The GitHub release only lists cherry-picks; breaking changes are on the docs page.
+    {
+      matchPackageNames: [
+        'ghcr.io/goauthentik/server',
+      ],
+      matchUpdateTypes: [
+        'major',
+        'minor',
+        'patch',
+      ],
+      changelogUrl: 'https://docs.goauthentik.io/docs/releases/{{{newMajor}}}.{{{newMinor}}}',
+    },
+    // The image repo has no notes; redis/redis publishes them as GitHub releases.
+    {
+      matchPackageNames: [
+        'redis',
+        'docker.io/library/redis',
+      ],
+      sourceUrl: 'https://github.com/redis/redis',
+    },
+    // GitHub releases are only checksums; RELEASE_NOTES has no markdown headings, so link it.
+    {
+      matchPackageNames: [
+        'cloudflare/cloudflared',
+      ],
+      changelogUrl: 'https://github.com/cloudflare/cloudflared/blob/master/RELEASE_NOTES',
+    },
     // No GitHub releases or markdown changelog upstream: link the notes instead.
     {
       matchPackageNames: [
+        'postgres',
         'docker.io/library/postgres',
       ],
       // digest updates have no newMajor/newMinor
