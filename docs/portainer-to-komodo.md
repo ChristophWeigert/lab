@@ -1,6 +1,6 @@
 # Portainer → Komodo migration plan
 
-Status: in progress. Phase 0 and Phase 1 done on 2026-12-08 (Portainer backup,
+Status: in progress. Phases 0–4 done on 2026-12-08 (all stacks on Komodo); Phases 5–6 open. Phase 0 and Phase 1 done on 2026-12-08 (Portainer backup,
 VM and volume snapshots, Komodo Core and Periphery running, see #2236). No stack
 freshrss was cut over the same day; see *Cutover log*.
 
@@ -498,8 +498,12 @@ within one interval. That is the same as Portainer GitOps today.
 | monitoring | 2026-12-08 | Scripted, refined | The anonymous `/etc/influxdb2` volume (image `VOLUME`) was empty and unused (`INFLUX_CONFIGS_PATH` points elsewhere) |
 | immich | 2026-12-08 | Scripted, refined, with `env_file_path = "komodo.env"` | The anonymous `/data` volume (image `VOLUME`) was empty. Komodo writes its own `komodo.env`, so the repo's `stack.env` (loaded by `env_file:`) stays intact: the containers keep `IMMICH_METRICS` etc. and don't get `HOST`/`EXTERNAL_HOST`. #2237 pins `IMMICH_MEDIA_LOCATION` |
 
-Still on Portainer: cliproxy-dashboard, praxisnotiz and website-katharina
-(private repos; need the Komodo git account first).
+| website-katharina | 2026-12-08 | Scripted, refined; git account + `ghcr.io` registry account | Running image equalled the local `:main`. Re-tagged `:rollback` first. After the cutover `auto_pull`, `poll_for_updates` and `auto_update` are on (replaces Portainer's force pull) |
+| praxisnotiz | 2026-12-08 | Scripted, refined; `run_build`, both compose files | The 0.5.0 drift was gone: it already ran 0.6.0 (`b1f7d49`). Rebuilt from that commit; old image kept as `praxisnotiz-app:rollback`. **Still pinned and not in `deploy-on-merge`**: `main` has the 0.7.0 release, which is an app upgrade to deploy deliberately |
+| cliproxy-dashboard | 2026-12-08 | Removed from Portainer (detach, stop, delete), **not ported** | Volume `cliproxy-dashboard_prox_data` kept |
+
+Portainer has no stacks left. Next: Phase 5 (VPS) and Phase 6 (decommission
+Portainer).
 
 Lessons:
 
