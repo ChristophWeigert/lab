@@ -1,6 +1,8 @@
 # Portainer → Komodo migration plan
 
-Status: proposal. Nothing in this plan has been applied yet.
+Status: in progress. Phase 0 and Phase 1 done on 2026-12-08 (Portainer backup,
+VM and volume snapshots, Komodo Core and Periphery running, see #2236). No stack
+has been cut over yet.
 
 ## TL;DR
 
@@ -80,7 +82,7 @@ First session, in order:
      catch-up only if that commit is still the branch head. Either way, clear
      the pin once it checks out, then add it to `pattern`.
 
-   Keep the window short: the other 24 lab stacks get no scheduled Portainer
+   Keep the window short: the other 26 lab stacks get no scheduled Portainer
    deploys while `lab` polling is off (Phase 3 step 1). Do a few stacks per
    session.
 
@@ -88,9 +90,9 @@ First session, in order:
 
 | Item | Today |
 | --- | --- |
-| Docker VM | `portainer` (192.168.1.108). Ubuntu 22.04, 6 vCPU (Pentium Gold 8505, has AVX/AVX2, so current MongoDB runs), 31 GiB RAM, disk 72 % used (38 GB free). Docker 29.10.1, Compose v5.8.1 |
+| Docker VM | `portainer` (192.168.1.108). Ubuntu 22.04, 6 vCPU (Pentium Gold 8505, has AVX/AVX2, so current MongoDB runs), 31 GiB RAM, disk 76 % used (33 GB free on 2026-12-08). Docker 29.10.1, Compose v5.8.1 |
 | Manager | Portainer **EE `:sts`**, run by hand from `/opt/portainer/compose.yaml`, not from the repo's `docker/portainer` file, which is unused and out of sync. One environment: `3` = `local` (the Homepage widget's `env: 3`). Daily Portainer backups at 02:00, but only inside its own volume |
-| GitOps | Portainer polls git every **5 min** for 29 of its 31 stacks. Sources: `lab` (public), plus `website-katharina`, `pssi-scan`, `prox-dashboard` and `praxisnotiz` (**private**). Six stacks also have a Portainer webhook, but no CI workflow calls any of them |
+| GitOps | Portainer polls git every **5 min** for 30 of its 32 stacks. Sources: `lab` (public), plus `website-katharina`, `prox-dashboard` and `praxisnotiz` (**private**). Six stacks also have a Portainer webhook, but no CI workflow calls any of them |
 | Private link to VPS | **None.** No WireGuard, Tailscale, NetBird or ZeroTier. `ip_nonlocal_bind=0` |
 | Ports | 9120, 8120 and 27017 are free |
 | Data | Named volumes `<project>_<volume>`. Host binds: `/var/data/runtime/jellyfin`, `/mnt/grafana-provisioning`, `/dev`, `/run/udev`, `/dev/bus/usb`, and the docker socket. Three anonymous volumes (immich `/data`, influxdb `/etc/influxdb2`, mosquitto data and log) are empty today, but would be lost by a `compose down`, so **never** turn on `destroy_before_deploy` |
@@ -118,6 +120,7 @@ The Komodo Stack name must equal the **project** column, or the Stack must set
 | **gethomepage** | lab | `docker/homepage/docker-compose.yaml` | DOMAIN, HOMEPAGE_ALLOWED_HOSTS, 19 × HOMEPAGE_VAR_* | |
 | **ghost-christophweigertcom-stack** | lab | `docker/ghost/docker-compose.yaml` | DOMAIN, DOMAIN_GHOST, HOST, MAIL_HOST/PASS/USER/PORT/FROM | |
 | hermes | lab, branch **`feat/hermes`** | `docker/hermes/docker-compose.yaml` | DOMAIN, HERMES_OIDC_CLIENT_ID, HERMES_OIDC_ISSUER | Not on `main` |
+| homelable | lab | `docker/homelable/docker-compose.yaml` | DOMAIN, HOMELABLE_SECRET_KEY, HOMELABLE_PASSWORD_HASH, HOMELABLE_SCANNER_RANGES, UNIFI_API_KEY | Added 2026-12 |
 | immich | lab | `docker/immich/docker-compose.yml` | DB_PASSWORD, DB_HOSTNAME, DB_USERNAME, DB_DATABASE_NAME, REDIS_HOSTNAME, DOMAIN, TYPESENSE_API_KEY, EXTERNAL_DOMAIN, HOST, EXTERNAL_HOST | Plus `docker/immich/stack.env` literals |
 | jellyfin | lab | `docker/jellyfin/docker-compose.yaml` | DOMAIN | |
 | mealie | lab | `docker/mealie/docker-compose.yaml` | DOMAIN, SMTP_*, OIDC_*, OPENAI_API_KEY | |
@@ -125,8 +128,8 @@ The Komodo Stack name must equal the **project** column, or the Stack must set
 | mqtt | web editor | `docker-compose.yml` | none | `eclipse-mosquitto:2`, unpinned. Not in repo |
 | **paperlexx-ngx** | lab | `docker/paperless-ngx/docker-compose.yaml` | PAPERLESS_SECRET_KEY, DOMAIN, PAPERLESS_SOCIALACCOUNT_PROVIDERS, PAPERLESS_ALLOWED_HOSTS, PAPERLESS_CSRF_TRUSTED_ORIGINS, PAPERLESS_FILENAME_FORMAT_REMOVE_NONE, PAPERLESS_API_URL | The project name has a typo, but keep it: the volumes are `paperlexx-ngx_*` |
 | praxisnotiz | praxisnotiz (private) | `compose.nas.yml` + `compose.nas.noauth.yml` | PRAXISNOTIZ_HOST, _AUTHENTIK_MIDDLEWARE, _TLS_ENTRYPOINT, _WORKER_TOKEN | `build: .`. Running image is 0.5.0, but the source is at 0.6.0 (drift) |
-| pssi | pssi-scan (private) | `docker-compose.yaml` | DOMAIN | `ghcr.io/...` image, not pinned by digest |
 | **semaphoreui** | lab | `docker/semaphore/docker-compose.yml` | PASSWORD, ADMINPASSWORD, KEY, DOMAIN, SEMAPHORE_ADMIN_NAME/EMAIL | |
+| sparkyfitness | lab | `docker/sparkyfitness/docker-compose.yaml` | DOMAIN, SPARKY_FITNESS_DB_PASSWORD, SPARKY_FITNESS_API_ENCRYPTION_KEY, BETTER_AUTH_SECRET | Added 2026-12. Its containers carry two different SHAs (see *Where to start* step 3) |
 | traefik | lab | `docker/traefik/docker-compose.yaml` | DOMAIN, CF_DNS_API_TOKEN, BASIC_AUTH, EXTERNAL_DOMAIN, EMAIL | |
 | **uptime-kuma** | lab | `docker/uptimekuma/docker-compose.yml` | DOMAIN | |
 | vaultwarden | lab | `docker/vaultwarden/docker-compose.yml` | DOMAIN, ADMIN_TOKEN | |
@@ -204,9 +207,9 @@ the repo but not deployed.
      for hermes), and `run_directory = docker/<folder>`.
    - `file_paths` must be the real filename. Komodo defaults to `compose.yaml`,
      and the deploy fails if that file is missing.
-   - The four private repos need a Komodo **git account**: a fine-grained GitHub
-     token with read-only access to `website-katharina`, `pssi-scan`,
-     `prox-dashboard` and `praxisnotiz`.
+   - The three private repos need a Komodo **git account**: a fine-grained GitHub
+     token with read-only access to `website-katharina`, `prox-dashboard` and
+     `praxisnotiz`.
    - praxisnotiz takes both compose files in `file_paths`.
    - cliproxy-dashboard and praxisnotiz need `run_build = true` and
      `auto_pull = false`. Komodo documents that `auto_pull` fails on a locally
@@ -230,7 +233,7 @@ the repo but not deployed.
      in the Komodo UI with the current compose text.
    - Add the `ghcr.io` login (Portainer has one) as a Komodo registry account.
      Set `registry_provider = ghcr.io` and that `registry_account` on the
-     website-katharina and pssi Stacks, because anonymous pulls of their images
+     website-katharina Stack, because anonymous pulls of its image
      return 401. Image polling uses the host's own Docker login, so also run
      `docker login ghcr.io` as root on the VM, and check that
      `docker buildx imagetools inspect ghcr.io/christophweigert/website-katharina:main`
@@ -312,6 +315,20 @@ leave the VPS out. Nothing else in this plan depends on it.
 
 Portainer keeps running, and nothing changes for the existing stacks.
 
+**Done on 2026-12-08** (steps 1–3, #2236):
+
+- Core `2.3.4` and MongoDB `8.0.38` run from `/opt/komodo` as compose project
+  `komodo`. `compose.env` is generated on the VM, mode `600`, and the admin
+  password is in it. Files from an unused 2025 Komodo attempt were moved to
+  `/opt/komodo/old-2025`.
+- Periphery `v2.3.4` (systemd, enabled) connects to `127.0.0.1:9120` as Server
+  **`docker-vm`**. Its onboarding key was deleted after use. Auto-prune is off.
+- Komodo created its default Procedures: *Backup Core Database* (01:00),
+  *Global Auto Update* (03:00) and *Rotate Server Keys* (06:00). Global Auto
+  Update only touches Stacks with `auto_update` on, so none yet.
+- Step 4 (Variables and Secrets) is still open: Komodo Secrets, or 1Password
+  through `compose_cmd_wrapper = "op run ..."`.
+
 ### Phase 2: add the stacks without deploying
 
 For each stack, create a Komodo Stack with the settings above. **Don't deploy
@@ -376,8 +393,7 @@ the local admin through `ssh -L 9120:127.0.0.1:9120 <vm>`.
   - Web-editor stacks: copy the editor text.
 - An env file built from the Phase 0 export of that stack's values.
 - The running **image**, for stacks whose tag moves or is built locally
-  or isn't pinned by digest (website-katharina, adguardhome, mqtt, pssi,
-  cliproxy-dashboard, praxisnotiz). Run
+  (website-katharina, adguardhome, mqtt, cliproxy-dashboard, praxisnotiz). Run
   `docker tag <running image id> <name>:rollback` and point the saved compose at
   that tag. Otherwise rollback pulls or rebuilds the image that just failed.
 
@@ -483,7 +499,7 @@ within one interval. That is the same as Portainer GitOps today.
 Answered by the VM inventory:
 
 - There is no private link.
-- 29 stacks are git-backed with 5-min polling, and two (adguardhome, mqtt) use
+- 30 stacks are git-backed with 5-min polling, and two (adguardhome, mqtt) use
   the web editor.
 - `env: 3` is the only environment (`local`).
 
