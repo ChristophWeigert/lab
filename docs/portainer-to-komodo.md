@@ -491,9 +491,18 @@ within one interval. That is the same as Portainer GitOps today.
 | freshrss | 2026-12-08 | Removed in Portainer ("Remove stack"), then deployed from Komodo pinned to `04d63e2`, the commit Portainer ran | The named volumes `freshrss_data` and `freshrss_extensions` survived the removal. The render matched the running container exactly. No catch-up needed (`docker/freshrss` unchanged up to `main`). Deploy log masks the secrets. Added to `deploy-on-merge` (every 5 min, `pattern = freshrss`) |
 | mealie | 2026-12-08 | Same, pinned to `81108cc` | Render matched. No catch-up needed. **Portainer's removal finished after Komodo's deploy and destroyed the new container**; redeployed from Komodo 4 min later, healthy |
 | gethomepage | 2026-12-08 | Same, pinned to `8b5c0fb` | Render matched. Same race as mealie, same fix. `HOMEPAGE_ALLOWED_HOSTS` holds `$DOMAIN` and must stay unquoted |
+| jellyfin, arrs, esphome, birdnet-go, evcc, wmbusmeters, zigbee2mqtt, xpengtoolkit, homelable, cliproxyapi, books, ghost-christophweigertcom-stack, sparkyfitness, dawarich | 2026-12-08 | Scripted: render check, Portainer API delete, Komodo deploy | All renders matched (several stacks had containers on up to 7 different SHAs; the newest was pinned). No catch-up needed. About 30–60 s down each |
+| semaphoreui, uptime-kuma, cloudflared, hermes (`feat/hermes`), paperlexx-ngx, vaultwarden, authentik, traefik | 2026-12-08 | Scripted, refined: Portainer **detach from git → stop → delete**, check named volumes, Komodo deploy, 60 s health and same Traefik HTTP codes | About 6 s down each. Komodo was unaffected by the Traefik and Authentik restarts (Periphery uses `127.0.0.1`) |
+| mqtt, adguardhome | 2026-12-08 | Same, as UI-defined Komodo Stacks with Portainer's exact compose text | Images still unpinned (`eclipse-mosquitto:2`, `adguard/adguardhome:beta`); `auto_pull` off. mqtt's two anonymous volumes were empty |
+
+Still on Portainer: immich and monitoring (anonymous volumes), and
+cliproxy-dashboard, praxisnotiz and website-katharina (private repos; need the
+Komodo git account first).
 
 Lessons:
 
+- Portainer EE's "Detach from git" is `DELETE /api/gitops/workflows/<WorkflowID>/detach`
+  (each stack has its own workflow). Stop is `POST /api/stacks/<id>/stop?endpointId=3`.
 - Don't start the Komodo deploy when the containers disappear. Portainer's
   removal can still be running and will destroy the new containers. Remove the
   stack through Portainer's API (`DELETE /api/stacks/<id>?endpointId=3`, with an
