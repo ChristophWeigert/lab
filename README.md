@@ -56,7 +56,11 @@ This project manages 20+ containerized services including media servers, home au
    ```bash
    # Deploy individual services
    docker-compose -f docker/traefik/docker-compose.yaml up -d
-   docker-compose -f docker/portainer/docker-compose.yaml up -d
+   ```
+   Day to day, Komodo deploys the `docker/<service>` stacks from this repo.
+   ```bash
+   # Komodo itself runs by hand on the Docker VM, from /opt/komodo
+   docker compose -p komodo --env-file compose.env up -d
    ```
 
 ## Project Structure
@@ -86,7 +90,7 @@ hetzner-lab/
 
 ### Infrastructure
 - **Traefik** - Reverse proxy and SSL/TLS management
-- **Portainer** - Docker management UI
+- **Komodo** - Deploys the Docker stacks from this repo
 - **Cloudflared** - Cloudflare tunnel
 - **Semaphore** - Ansible UI
 

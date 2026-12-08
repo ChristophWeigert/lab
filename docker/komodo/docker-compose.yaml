@@ -1,6 +1,6 @@
 ---
-# Komodo Core + MongoDB (docs/portainer-to-komodo.md, Phase 1).
-# Not a Portainer or Komodo stack: run it by hand on the VM, from /opt/komodo:
+# Komodo Core + MongoDB.
+# Not a Komodo stack: run it by hand on the VM, from /opt/komodo:
 #   docker compose -p komodo --env-file compose.env up -d
 # compose.env holds the secrets and stays on the VM; see compose.env.example.
 # Periphery runs as a systemd service on the host, not in this file.
