@@ -509,6 +509,16 @@ volume (deleted right away, not kept 30 days, on request), image and
 `/opt/portainer` removed. The Portainer backup exported at the start is the only
 copy left. Repo cleanup in #2240. Remaining: Phase 5 (VPS).
 
+**Shared `lab` Repo, 2026-12-08:** the 26 lab stacks on `main` use the Komodo
+Repo `lab` as `linked_repo` (one checkout, `/etc/komodo/repos/lab`); hermes keeps
+its inline `feat/hermes` config. Each switch was checked: the refreshed remote
+files equalled the deployed files. Known risk, accepted: `BatchDeployStackIfChanged`
+deploys changed stacks in parallel and Periphery doesn't lock the shared
+checkout, so a merge that changes several lab stacks can fail some deploys
+(`index.lock`). If that happens, remove `/etc/komodo/repos/lab/.git/index.lock`
+and re-run `deploy-on-merge`. The old per-stack checkouts under
+`/etc/komodo/stacks/` are unused and can be deleted.
+
 Lessons:
 
 - A stack that uses `env_file: stack.env` must not let Komodo overwrite that
