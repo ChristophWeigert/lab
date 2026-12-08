@@ -326,8 +326,16 @@ Portainer keeps running, and nothing changes for the existing stacks.
 - Komodo created its default Procedures: *Backup Core Database* (01:00),
   *Global Auto Update* (03:00) and *Rotate Server Keys* (06:00). Global Auto
   Update only touches Stacks with `auto_update` on, so none yet.
-- Step 4 (Variables and Secrets) is still open: Komodo Secrets, or 1Password
-  through `compose_cmd_wrapper = "op run ..."`.
+- Step 4: Komodo's built-in Variables and Secrets (1Password can come later).
+  123 variables were copied from `portainer.db` on the VM; only the three domain
+  names are plain. Names that differ per stack got a prefix: `DB_PASSWORD`
+  (`GRIMMORY_`, `IMMICH_`), `HOST` (`GHOST_`, `IMMICH_`), and `OIDC_CLIENT_ID` /
+  `OIDC_CLIENT_SECRET` (`DAWARICH_`, `FRESHRSS_`, `MEALIE_`). Each stack's
+  `NAME=[[VAR]]` environment, without values, is in
+  `/opt/komodo/migration/env-map/<project>.env` on the VM.
+- Phase 0 step 4: webhooks exist on arrs, birdnet-go, books, cliproxyapi,
+  hermes and website-katharina. No stack has its own polling interval, only
+  the Sources.
 
 ### Phase 2: add the stacks without deploying
 
