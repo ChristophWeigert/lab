@@ -36,3 +36,10 @@ services:
       homepage.name: BirdNET-Go
       homepage.icon: birdnet
       homepage.href: https://birdnet.$DOMAIN
+      homepage.widget.type: customapi
+      homepage.widget.url: "https://birdnet.$DOMAIN/api/v2/detections/recent?limit=1"
+      homepage.widget.mappings[0].label: Last
+      homepage.widget.mappings[0].field: 0.commonName
+      homepage.widget.mappings[1].label: Heard
+      homepage.widget.mappings[1].field: 0.timestamp
+      homepage.widget.mappings[1].format: relativeDate

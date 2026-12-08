@@ -88,3 +88,6 @@ services:
       homepage.name: SparkyFitness
       homepage.icon: sh-sparkyfitness
       homepage.href: https://sparkyfitness.$DOMAIN
+      homepage.widget.type: sparkyfitness
+      homepage.widget.url: https://sparkyfitness.$DOMAIN
+      homepage.widget.key: "{{HOMEPAGE_VAR_SPARKYFITNESS_KEY}}"

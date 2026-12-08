@@ -39,6 +39,11 @@ services:
       homepage.name: Ghost
       homepage.icon: ghost
       homepage.href: https://$HOST
+      # Ghost only accepts the Content API key as a query parameter.
+      homepage.widget.type: customapi
+      homepage.widget.url: "https://$HOST/ghost/api/content/posts/?key={{HOMEPAGE_VAR_GHOST_CONTENT_KEY}}&limit=1&fields=id"
+      homepage.widget.mappings[0].label: Posts
+      homepage.widget.mappings[0].field: meta.pagination.total
     restart: "always"
     volumes:
       - "ghost_data:/var/lib/ghost/content"
