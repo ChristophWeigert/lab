@@ -242,7 +242,7 @@
     {
       "id": "serviceName",
       "type": "promptString",
-      "description": "Enter the service name (e.g., traefik, komodo, authentik)"
+      "description": "Enter the service name (e.g., traefik, homepage, authentik)"
     },
     {
       "id": "playbookPath",
