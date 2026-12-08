@@ -63,3 +63,8 @@ services:
       homepage.icon: komodo.png
       homepage.href: https://komodo.$DOMAIN
       homepage.description: Komodo
+      homepage.widget.type: komodo
+      homepage.widget.url: https://komodo.$DOMAIN
+      homepage.widget.key: "{{HOMEPAGE_VAR_KOMODO_KEY}}"
+      homepage.widget.secret: "{{HOMEPAGE_VAR_KOMODO_SECRET}}"
+      homepage.widget.showSummary: "true"
