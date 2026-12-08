@@ -43,6 +43,9 @@ services:
       HOMEPAGE_VAR_PAPERLESS_PASSWORD: $HOMEPAGE_VAR_PAPERLESS_PASSWORD
       HOMEPAGE_VAR_TRAEFIK_USER: $HOMEPAGE_VAR_TRAEFIK_USER
       HOMEPAGE_VAR_TRAEFIK_PASSWORD: $HOMEPAGE_VAR_TRAEFIK_PASSWORD
+      # Komodo service user "homepage" (read-only on Servers and Stacks)
+      HOMEPAGE_VAR_KOMODO_KEY: $HOMEPAGE_VAR_KOMODO_KEY
+      HOMEPAGE_VAR_KOMODO_SECRET: $HOMEPAGE_VAR_KOMODO_SECRET
     labels:
       traefik.enable: "true"
       traefik.http.routers.homepage.entrypoints: "websecure"
