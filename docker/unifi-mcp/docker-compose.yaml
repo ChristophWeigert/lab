@@ -34,4 +34,8 @@ services:
       traefik.http.routers.unifi-mcp.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.unifi-mcp.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.routers.unifi-mcp.tls: "true"
+      homepage.group: Services
+      homepage.name: UniFi MCP
+      homepage.icon: unifi
+      homepage.href: https://unifi-mcp.$DOMAIN
     restart: unless-stopped

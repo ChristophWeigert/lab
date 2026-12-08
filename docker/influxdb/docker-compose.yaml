@@ -30,6 +30,10 @@ services:
       traefik.http.routers.influxdb.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.influxdb.tls.domains[0].sans: "*.$DOMAIN"
       traefik.docker.network: "proxy"
+      homepage.group: Services
+      homepage.name: InfluxDB
+      homepage.icon: influxdb
+      homepage.href: https://influxdb.$DOMAIN
     networks:
       - proxy
     restart: unless-stopped
@@ -58,3 +62,7 @@ services:
       traefik.http.routers.grafana.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.grafana.tls.domains[0].sans: "*.$DOMAIN"
       traefik.docker.network: "proxy"
+      homepage.group: Services
+      homepage.name: Grafana
+      homepage.icon: grafana
+      homepage.href: https://grafana.$DOMAIN

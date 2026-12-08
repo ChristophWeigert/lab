@@ -37,3 +37,7 @@ services:
       traefik.http.routers.semaphore.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.semaphore.tls.domains[0].sans: "*.$DOMAIN"
       traefik.docker.network: "proxy"
+      homepage.group: Services
+      homepage.name: Semaphore UI
+      homepage.icon: semaphore
+      homepage.href: https://semaphoreui.$DOMAIN

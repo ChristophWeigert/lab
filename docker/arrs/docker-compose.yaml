@@ -337,6 +337,10 @@ services:
       traefik.http.routers.mediathekarr.rule: "Host(`mediathekarr.$DOMAIN`)"
       traefik.http.routers.mediathekarr.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.mediathekarr.tls.domains[0].sans: "*.$DOMAIN"
+      homepage.group: Media
+      homepage.name: MediathekArr
+      homepage.icon: mediathekarr
+      homepage.href: https://mediathekarr.$DOMAIN
 
   configarr:
     networks: [ arrs, proxy ]

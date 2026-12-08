@@ -64,6 +64,10 @@ services:
       traefik.http.routers.dawarich.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.services.dawarich.loadbalancer.server.port: "3000"
       traefik.docker.network: "proxy"
+      homepage.group: Services
+      homepage.name: Dawarich
+      homepage.icon: dawarich
+      homepage.href: https://dawarich.$DOMAIN
     environment:
       RAILS_ENV: production
       REDIS_URL: redis://dawarich_redis:6379

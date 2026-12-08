@@ -37,4 +37,8 @@ services:
       traefik.http.routers.vaultwarden.middlewares: "compresstraefik"
       traefik.http.middlewares.compresstraefik.compress: "true"
       traefik.docker.network: "proxy"
+      homepage.group: Services
+      homepage.name: Vaultwarden
+      homepage.icon: vaultwarden
+      homepage.href: https://vaultwarden.$DOMAIN
     restart: unless-stopped

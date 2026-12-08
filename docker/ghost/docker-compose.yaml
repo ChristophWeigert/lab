@@ -35,6 +35,10 @@ services:
       traefik.http.routers.ghost.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.routers.ghost.tls.certresolver: "production"
       traefik.docker.network: "proxy"
+      homepage.group: Hosting
+      homepage.name: Ghost
+      homepage.icon: ghost
+      homepage.href: https://$HOST
     restart: "always"
     volumes:
       - "ghost_data:/var/lib/ghost/content"

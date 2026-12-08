@@ -32,3 +32,7 @@ services:
       traefik.http.routers.birdnet-go.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.services.birdnet-go.loadbalancer.server.port: 8080
       traefik.docker.network: "proxy"
+      homepage.group: Services
+      homepage.name: BirdNET-Go
+      homepage.icon: birdnet
+      homepage.href: https://birdnet.$DOMAIN
