@@ -42,5 +42,5 @@ services:
       homepage.group: Services
       homepage.name: CLIProxyAPI
       homepage.icon: mdi-api
-      homepage.href: https://cliproxy.$DOMAIN
+      homepage.href: https://cliproxy.$DOMAIN/management.html
     restart: unless-stopped

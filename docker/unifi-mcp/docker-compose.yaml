@@ -37,5 +37,5 @@ services:
       homepage.group: Services
       homepage.name: UniFi MCP
       homepage.icon: unifi
-      homepage.href: https://unifi-mcp.$DOMAIN
+      homepage.description: "MCP endpoint /mcp (bearer auth)"
     restart: unless-stopped
