@@ -15,7 +15,7 @@ volumes:
 
 services:
   sparkyfitness-db:
-    image: postgres:18.7-alpine@sha256:de302739e59901d9727de2cad329b2ea78f8ea48f8c01e77b0c96f5599c09a16
+    image: postgres:18.7-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411
     container_name: sparkyfitness-db
     restart: always
     environment:
