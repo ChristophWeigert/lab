@@ -15,6 +15,7 @@ DOMAIN=[[DOMAIN]]
 [[stack]]
 name = "arrs"
 [stack.config]
+ignore_services = ["configarr"]
 server = "docker-vm"
 auto_pull = false
 linked_repo = "lab"
