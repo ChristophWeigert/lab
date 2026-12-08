@@ -489,6 +489,18 @@ within one interval. That is the same as Portainer GitOps today.
 | Stack | Date | How | Notes |
 | --- | --- | --- | --- |
 | freshrss | 2026-12-08 | Removed in Portainer ("Remove stack"), then deployed from Komodo pinned to `04d63e2`, the commit Portainer ran | The named volumes `freshrss_data` and `freshrss_extensions` survived the removal. The render matched the running container exactly. No catch-up needed (`docker/freshrss` unchanged up to `main`). Deploy log masks the secrets. Added to `deploy-on-merge` (every 5 min, `pattern = freshrss`) |
+| mealie | 2026-12-08 | Same, pinned to `81108cc` | Render matched. No catch-up needed. **Portainer's removal finished after Komodo's deploy and destroyed the new container**; redeployed from Komodo 4 min later, healthy |
+| gethomepage | 2026-12-08 | Same, pinned to `8b5c0fb` | Render matched. Same race as mealie, same fix. `HOMEPAGE_ALLOWED_HOSTS` holds `$DOMAIN` and must stay unquoted |
+
+Lessons:
+
+- Don't start the Komodo deploy when the containers disappear. Portainer's
+  removal can still be running and will destroy the new containers. Remove the
+  stack through Portainer's API (`DELETE /api/stacks/<id>?endpointId=3`, with an
+  access token), wait for that call to return, then deploy from Komodo.
+- `docker compose config` prints a literal `$` as `$$`. Undo that before
+  comparing the render with a running container. Whether a value with `$` needs
+  single quotes is decided per value by that comparison, not by a blanket rule.
 
 Portainer's "Remove stack" kept the named volumes here. Removing a stack from
 Portainer instead of turning off the `lab` Source's polling avoids pausing the
