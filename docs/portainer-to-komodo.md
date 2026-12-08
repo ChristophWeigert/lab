@@ -1,6 +1,6 @@
 # Portainer → Komodo migration plan
 
-Status: in progress. Phases 0–4 done on 2026-12-08 (all stacks on Komodo); Phases 5–6 open. Phase 0 and Phase 1 done on 2026-12-08 (Portainer backup,
+Status: done except Phase 5 (VPS). Phases 0–4 and 6 done on 2026-12-08: all stacks run on Komodo and Portainer is removed (#2240). Phase 0 and Phase 1 done on 2026-12-08 (Portainer backup,
 VM and volume snapshots, Komodo Core and Periphery running, see #2236). No stack
 freshrss was cut over the same day; see *Cutover log*.
 
@@ -502,8 +502,12 @@ within one interval. That is the same as Portainer GitOps today.
 | praxisnotiz | 2026-12-08 | Scripted, refined; `run_build`, both compose files | The 0.5.0 drift was gone: it already ran 0.6.0 (`b1f7d49`). Rebuilt from that commit; old image kept as `praxisnotiz-app:rollback`. **Still pinned and not in `deploy-on-merge`**: `main` has the 0.7.0 release, which is an app upgrade to deploy deliberately |
 | cliproxy-dashboard | 2026-12-08 | Removed from Portainer (detach, stop, delete), **not ported** | Volume `cliproxy-dashboard_prox_data` kept |
 
-Portainer has no stacks left. Next: Phase 5 (VPS) and Phase 6 (decommission
-Portainer).
+| praxisnotiz 0.7.0 | 2026-12-08 | Komodo deploy pinned to the release tag `v0.7.0` (`92d91b3`), then unpinned and added to `deploy-on-merge` | Volume backup and `praxisnotiz-app:rollback-0.6.0` first. Running, no restarts, HTTP 200, no errors in the log. The newer unreleased commit `028281d` changes no compose file, so it isn't deployed until the next release |
+
+**Phase 6, 2026-12-08:** Portainer shut down; container, `portainer_data`
+volume (deleted right away, not kept 30 days, on request), image and
+`/opt/portainer` removed. The Portainer backup exported at the start is the only
+copy left. Repo cleanup in #2240. Remaining: Phase 5 (VPS).
 
 Lessons:
 
