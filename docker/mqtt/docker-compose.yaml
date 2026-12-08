@@ -1,0 +1,20 @@
+---
+# Deployed by Komodo as stack "mqtt" (project mqtt, volume mqtt_mosquitto).
+networks:
+  proxy:
+    external: true
+
+volumes:
+  mosquitto:
+
+services:
+  mosquitto:
+    container_name: mosquitto
+    image: eclipse-mosquitto:2.0.22@sha256:d219d3a72847f3aed6a1d66975972d3b17f86e39e8f6f6b86b4088b879c1a2d6
+    ports:
+      - "1883:1883/tcp"
+    volumes:
+      - mosquitto:/mosquitto
+    networks:
+      - proxy
+    restart: unless-stopped

@@ -1,0 +1,36 @@
+---
+# Deployed by Komodo as stack "adguardhome" (volumes adguardhome_adguardhome_*).
+# Komodo stack env: DOMAIN
+networks:
+  proxy:
+    external: true
+
+volumes:
+  adguardhome_work:
+  adguardhome_conf:
+
+services:
+  adguard:
+    image: adguard/adguardhome:v0.108.0-b.82@sha256:16abf48a43cdbf1d115d4b4a3393d2b4006dacb235e31de4d748a266f80e2fb0
+    container_name: adguard
+    restart: always
+    ports:
+      # - "53:53/tcp"
+      # - "53:53/udp"
+      - "853:853/tcp"
+      - "853:853/udp"
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.adguard.entrypoints: "websecure"
+      traefik.http.routers.adguard.rule: "Host(`adguard.$DOMAIN`)"
+      traefik.http.routers.adguard.tls: "true"
+      traefik.http.routers.adguard.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.adguard.tls.domains[0].sans: "*.$DOMAIN"
+      traefik.http.routers.adguard.tls.certresolver: "production"
+      traefik.http.services.adguard.loadbalancer.server.port: "80"
+      traefik.docker.network: "proxy"
+    networks:
+      - proxy
+    volumes:
+      - "adguardhome_work:/opt/adguardhome/work"
+      - "adguardhome_conf:/opt/adguardhome/conf"
