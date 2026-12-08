@@ -2,6 +2,8 @@
 # Komodo Core + MongoDB.
 # Not a Komodo stack: run it by hand on the VM, from /opt/komodo:
 #   docker compose -p komodo --env-file compose.env up -d
+# The VM still runs mongo 8.0.x: until Mongo is upgraded step by step, apply
+# Core changes with `up -d --no-deps core`, or `up -d` will jump Mongo to 8.3.
 # compose.env holds the secrets and stays on the VM; see compose.env.example.
 # Periphery runs as a systemd service on the host, not in this file.
 
