@@ -60,7 +60,8 @@ This project manages 20+ containerized services including media servers, home au
    Day to day, Komodo deploys the `docker/<service>` stacks from this repo.
    ```bash
    # Komodo itself runs by hand on the Docker VM, from /opt/komodo
-   docker compose -p komodo --env-file compose.env up -d
+   # (core only; see docker/komodo/docker-compose.yaml before a plain `up -d`)
+   docker compose -p komodo --env-file compose.env up -d --no-deps core
    ```
 
 ## Project Structure
