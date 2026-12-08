@@ -495,12 +495,18 @@ within one interval. That is the same as Portainer GitOps today.
 | semaphoreui, uptime-kuma, cloudflared, hermes (`feat/hermes`), paperlexx-ngx, vaultwarden, authentik, traefik | 2026-12-08 | Scripted, refined: Portainer **detach from git → stop → delete**, check named volumes, Komodo deploy, 60 s health and same Traefik HTTP codes | About 6 s down each. Komodo was unaffected by the Traefik and Authentik restarts (Periphery uses `127.0.0.1`) |
 | mqtt, adguardhome | 2026-12-08 | Same, as UI-defined Komodo Stacks with Portainer's exact compose text | Images still unpinned (`eclipse-mosquitto:2`, `adguard/adguardhome:beta`); `auto_pull` off. mqtt's two anonymous volumes were empty |
 
-Still on Portainer: immich and monitoring (anonymous volumes), and
-cliproxy-dashboard, praxisnotiz and website-katharina (private repos; need the
-Komodo git account first).
+| monitoring | 2026-12-08 | Scripted, refined | The anonymous `/etc/influxdb2` volume (image `VOLUME`) was empty and unused (`INFLUX_CONFIGS_PATH` points elsewhere) |
+| immich | 2026-12-08 | Scripted, refined, with `env_file_path = "komodo.env"` | The anonymous `/data` volume (image `VOLUME`) was empty. Komodo writes its own `komodo.env`, so the repo's `stack.env` (loaded by `env_file:`) stays intact: the containers keep `IMMICH_METRICS` etc. and don't get `HOST`/`EXTERNAL_HOST`. #2237 pins `IMMICH_MEDIA_LOCATION` |
+
+Still on Portainer: cliproxy-dashboard, praxisnotiz and website-katharina
+(private repos; need the Komodo git account first).
 
 Lessons:
 
+- A stack that uses `env_file: stack.env` must not let Komodo overwrite that
+  file: set `env_file_path` to another name (e.g. `komodo.env`). Only immich does
+  this. The render check also compares in the other direction now, so a
+  variable the running container has but the new config would drop is flagged.
 - Portainer EE's "Detach from git" is `DELETE /api/gitops/workflows/<WorkflowID>/detach`
   (each stack has its own workflow). Stop is `POST /api/stacks/<id>/stop?endpointId=3`.
 - Don't start the Komodo deploy when the containers disappear. Portainer's
