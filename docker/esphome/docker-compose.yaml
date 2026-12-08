@@ -23,4 +23,11 @@ services:
       traefik.http.routers.esphome.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.esphome.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.routers.esphome.tls: "true"
+      homepage.group: Services
+      homepage.name: ESPHome
+      homepage.icon: esphome
+      homepage.href: https://esphome.$DOMAIN
+      homepage.widget.type: esphome
+      homepage.widget.url: https://esphome.$DOMAIN
+      homepage.widget.fields: '["online","offline_alt","total"]'
     restart: unless-stopped

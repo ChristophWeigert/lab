@@ -55,3 +55,7 @@ services:
       traefik.http.routers.homelable.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.services.homelable.loadbalancer.server.port: "80"
       traefik.docker.network: "proxy"
+      homepage.group: Services
+      homepage.name: Homelable
+      homepage.icon: homelable
+      homepage.href: https://homelable.$DOMAIN

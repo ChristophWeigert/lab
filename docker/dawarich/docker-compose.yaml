@@ -64,6 +64,24 @@ services:
       traefik.http.routers.dawarich.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.services.dawarich.loadbalancer.server.port: "3000"
       traefik.docker.network: "proxy"
+      homepage.group: Services
+      homepage.name: Dawarich
+      homepage.icon: dawarich
+      homepage.href: https://dawarich.$DOMAIN
+      homepage.widget.type: customapi
+      homepage.widget.url: https://dawarich.$DOMAIN/api/v1/stats
+      homepage.widget.headers.Authorization: "Bearer {{HOMEPAGE_VAR_DAWARICH_KEY}}"
+      homepage.widget.mappings[0].label: Distance
+      homepage.widget.mappings[0].field: totalDistanceKm
+      homepage.widget.mappings[0].format: number
+      homepage.widget.mappings[0].suffix: km
+      homepage.widget.mappings[1].label: Countries
+      homepage.widget.mappings[1].field: totalCountriesVisited
+      homepage.widget.mappings[2].label: Cities
+      homepage.widget.mappings[2].field: totalCitiesVisited
+      homepage.widget.mappings[3].label: Points
+      homepage.widget.mappings[3].field: totalPointsTracked
+      homepage.widget.mappings[3].format: number
     environment:
       RAILS_ENV: production
       REDIS_URL: redis://dawarich_redis:6379

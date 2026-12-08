@@ -58,6 +58,15 @@ services:
       traefik.http.routers.grimmory.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.grimmory.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.services.grimmory.loadbalancer.server.port: "6060"
+      homepage.group: Media
+      homepage.name: Grimmory
+      homepage.icon: sh-grimmory
+      homepage.href: https://grimmory.$DOMAIN
+      # Grimmory is a Booklore fork with the same API.
+      homepage.widget.type: booklore
+      homepage.widget.url: https://grimmory.$DOMAIN
+      homepage.widget.username: "{{HOMEPAGE_VAR_GRIMMORY_USER}}"
+      homepage.widget.password: "{{HOMEPAGE_VAR_GRIMMORY_PASSWORD}}"
 
   shelfmark:
     image: ghcr.io/calibrain/shelfmark:v1.8.0@sha256:651adb415c529b5e0764522a28fcae0f1a4f41c1ae3ef7df1052a97b9762a733
@@ -82,6 +91,21 @@ services:
       traefik.http.routers.shelfmark.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.shelfmark.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.services.shelfmark.loadbalancer.server.port: "8084"
+      homepage.group: Media
+      homepage.name: Shelfmark
+      homepage.icon: shelfmark
+      homepage.href: https://shelfmark.$DOMAIN
+      homepage.widget.type: customapi
+      homepage.widget.url: https://shelfmark.$DOMAIN/api/status
+      homepage.widget.mappings[0].label: Queued
+      homepage.widget.mappings[0].field: queued
+      homepage.widget.mappings[0].format: size
+      homepage.widget.mappings[1].label: Downloading
+      homepage.widget.mappings[1].field: downloading
+      homepage.widget.mappings[1].format: size
+      homepage.widget.mappings[2].label: Errors
+      homepage.widget.mappings[2].field: error
+      homepage.widget.mappings[2].format: size
 
   mariadb:
     image: lscr.io/linuxserver/mariadb:11.8.10@sha256:86d717f66b8319b6505aaf7864aac806959f2689a2aba70c85639a073eb6c5e7

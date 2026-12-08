@@ -27,3 +27,7 @@ services:
       traefik.http.routers.zigbee2mqtt.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.services.zigbee2mqtt.loadbalancer.server.port: 8080
       traefik.docker.network: "proxy"
+      homepage.group: Services
+      homepage.name: Zigbee2MQTT
+      homepage.icon: zigbee2mqtt
+      homepage.href: https://zigbee2mqtt.$DOMAIN

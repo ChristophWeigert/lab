@@ -30,6 +30,16 @@ services:
       traefik.http.routers.influxdb.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.influxdb.tls.domains[0].sans: "*.$DOMAIN"
       traefik.docker.network: "proxy"
+      homepage.group: Services
+      homepage.name: InfluxDB
+      homepage.icon: influxdb
+      homepage.href: https://influxdb.$DOMAIN
+      homepage.widget.type: customapi
+      homepage.widget.url: https://influxdb.$DOMAIN/health
+      homepage.widget.mappings[0].label: Status
+      homepage.widget.mappings[0].field: status
+      homepage.widget.mappings[1].label: Version
+      homepage.widget.mappings[1].field: version
     networks:
       - proxy
     restart: unless-stopped
@@ -58,3 +68,7 @@ services:
       traefik.http.routers.grafana.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.grafana.tls.domains[0].sans: "*.$DOMAIN"
       traefik.docker.network: "proxy"
+      homepage.group: Services
+      homepage.name: Grafana
+      homepage.icon: grafana
+      homepage.href: https://grafana.$DOMAIN

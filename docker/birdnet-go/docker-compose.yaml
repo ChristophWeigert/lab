@@ -32,3 +32,14 @@ services:
       traefik.http.routers.birdnet-go.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.services.birdnet-go.loadbalancer.server.port: 8080
       traefik.docker.network: "proxy"
+      homepage.group: Services
+      homepage.name: BirdNET-Go
+      homepage.icon: birdnet
+      homepage.href: https://birdnet.$DOMAIN
+      homepage.widget.type: customapi
+      homepage.widget.url: "https://birdnet.$DOMAIN/api/v2/detections/recent?limit=1"
+      homepage.widget.mappings[0].label: Last
+      homepage.widget.mappings[0].field: 0.commonName
+      homepage.widget.mappings[1].label: Heard
+      homepage.widget.mappings[1].field: 0.timestamp
+      homepage.widget.mappings[1].format: relativeDate
