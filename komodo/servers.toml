@@ -3,3 +3,6 @@ name = "docker-vm"
 [server.config]
 enabled = true
 auto_prune = false
+send_cpu_alerts = false
+send_mem_alerts = false
+disk_warning = 85.0
