@@ -1,0 +1,4 @@
+[[repo]]
+name = "lab"
+[repo.config]
+repo = "ChristophWeigert/lab"

@@ -1,0 +1,52 @@
+[[procedure]]
+name = "Backup Core Database"
+description = "Triggers the Core database backup at the scheduled time."
+tags = ["system"]
+config.schedule = "Every day at 01:00"
+
+[[procedure.config.stage]]
+name = "Stage 1"
+enabled = true
+executions = [
+  { execution.type = "BackupCoreDatabase", execution.params = {}, enabled = true }
+]
+
+[[procedure]]
+name = "Global Auto Update"
+description = "Pulls and auto updates Stacks and Deployments using 'poll_for_updates' or 'auto_update'."
+tags = ["system"]
+config.schedule = "Every day at 03:00"
+
+[[procedure.config.stage]]
+name = "Stage 1"
+enabled = true
+executions = [
+  { execution.type = "GlobalAutoUpdate", execution.params.skip_auto_update = false, enabled = true }
+]
+
+[[procedure]]
+name = "Rotate Server Keys"
+description = "Rotates all currently connected Server keys."
+tags = ["system"]
+config.schedule = "Every day at 06:00"
+
+[[procedure.config.stage]]
+name = "Stage 1"
+enabled = true
+executions = [
+  { execution.type = "RotateAllServerKeys", execution.params = {}, enabled = true }
+]
+
+[[procedure]]
+name = "deploy-on-merge"
+config.schedule_alert = false
+config.schedule_format = "Cron"
+config.schedule = "0 */5 * * * *"
+config.schedule_timezone = "Europe/Berlin"
+
+[[procedure.config.stage]]
+name = "deploy changed stacks"
+enabled = true
+executions = [
+  { execution.type = "BatchDeployStackIfChanged", execution.params.pattern = "freshrss, mealie, gethomepage, jellyfin, arrs, esphome, birdnet-go, evcc, wmbusmeters, zigbee2mqtt, xpengtoolkit, homelable, cliproxyapi, books, ghost-christophweigertcom-stack, sparkyfitness, dawarich, semaphoreui, uptime-kuma, cloudflared, hermes, paperlexx-ngx, vaultwarden, authentik, traefik, mqtt, adguardhome, monitoring, immich, website-katharina, praxisnotiz", execution.params.tags = [], enabled = true }
+]

@@ -1,0 +1,5 @@
+[[server]]
+name = "docker-vm"
+[server.config]
+enabled = true
+auto_prune = false

@@ -1,0 +1,9 @@
+# This sync reads every *.toml in komodo/ from the shared Repo "lab" (main).
+# delete stays off: resources missing from these files are left alone.
+# Secrets never go here: environments only reference Komodo Variables as [[NAME]].
+[[resource_sync]]
+name = "komodo"
+[resource_sync.config]
+linked_repo = "lab"
+resource_path = ["komodo"]
+delete = false
