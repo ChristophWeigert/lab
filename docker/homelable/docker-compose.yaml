@@ -26,8 +26,6 @@ services:
       AUTH_USERNAME: admin
       AUTH_PASSWORD_HASH: ${HOMELABLE_PASSWORD_HASH:?}
       SCANNER_RANGES: ${HOMELABLE_SCANNER_RANGES:-["192.168.1.0/24"]}
-      # Enables /api/v1/stats/summary for the homepage widget; empty keeps it off.
-      HOMEPAGE_API_KEY: ${HOMELABLE_HOMEPAGE_API_KEY:-}
     volumes:
       - homelable-data:/app/data
     cap_add:
@@ -61,12 +59,3 @@ services:
       homepage.name: Homelable
       homepage.icon: homelable
       homepage.href: https://homelable.$DOMAIN
-      homepage.widget.type: customapi
-      homepage.widget.url: https://homelable.$DOMAIN/api/v1/stats/summary
-      homepage.widget.headers.X-API-Key: "{{HOMEPAGE_VAR_HOMELABLE_KEY}}"
-      homepage.widget.mappings[0].label: Nodes
-      homepage.widget.mappings[0].field: nodes
-      homepage.widget.mappings[1].label: Online
-      homepage.widget.mappings[1].field: online
-      homepage.widget.mappings[2].label: Offline
-      homepage.widget.mappings[2].field: offline
