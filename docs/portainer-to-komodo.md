@@ -2,7 +2,7 @@
 
 Status: in progress. Phase 0 and Phase 1 done on 2026-12-08 (Portainer backup,
 VM and volume snapshots, Komodo Core and Periphery running, see #2236). No stack
-has been cut over yet.
+freshrss was cut over the same day; see *Cutover log*.
 
 ## TL;DR
 
@@ -483,6 +483,18 @@ within one interval. That is the same as Portainer GitOps today.
 4. Remove `/opt/portainer` on the VM, and `docker/portainer/` and the Portainer
    mentions in `README.md`. The repo file was never what ran. Cancel the
    EE licence.
+
+## Cutover log
+
+| Stack | Date | How | Notes |
+| --- | --- | --- | --- |
+| freshrss | 2026-12-08 | Removed in Portainer ("Remove stack"), then deployed from Komodo pinned to `04d63e2`, the commit Portainer ran | The named volumes `freshrss_data` and `freshrss_extensions` survived the removal. The render matched the running container exactly. No catch-up needed (`docker/freshrss` unchanged up to `main`). Deploy log masks the secrets. Added to `deploy-on-merge` (every 5 min, `pattern = freshrss`) |
+
+Portainer's "Remove stack" kept the named volumes here. Removing a stack from
+Portainer instead of turning off the `lab` Source's polling avoids pausing the
+other lab stacks, at the cost of a few minutes' downtime between removal and
+the Komodo deploy. Anonymous volumes (immich, influxdb, mosquitto) would still
+be lost, so don't use it for those stacks.
 
 ## Later (not part of this migration)
 
