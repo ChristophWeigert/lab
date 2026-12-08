@@ -26,6 +26,11 @@ services:
       - database
     env_file:
       - stack.env
+    environment:
+      # Pin the media path immich uses today. Immich picks between /data (an
+      # anonymous image volume here) and this path at start; pinning it keeps
+      # that choice from changing in a later release.
+      IMMICH_MEDIA_LOCATION: /usr/src/app/upload
     restart: always
     devices:
       - /dev/dri:/dev/dri
