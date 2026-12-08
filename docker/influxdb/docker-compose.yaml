@@ -73,7 +73,7 @@ services:
       homepage.icon: grafana
       homepage.href: https://grafana.$DOMAIN
       homepage.widget.type: grafana
-      homepage.widget.version: 2
+      homepage.widget.version: "2"
       homepage.widget.url: https://grafana.$DOMAIN
       homepage.widget.username: "{{HOMEPAGE_VAR_GRAFANA_USER}}"
       homepage.widget.password: "{{HOMEPAGE_VAR_GRAFANA_PASSWORD}}"

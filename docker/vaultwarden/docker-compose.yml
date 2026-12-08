@@ -42,7 +42,6 @@ services:
       homepage.icon: vaultwarden
       homepage.href: https://vaultwarden.$DOMAIN
       homepage.widget.type: customapi
-      homepage.widget.url: https://vaultwarden.$DOMAIN/api/config
+      homepage.widget.url: https://vaultwarden.$DOMAIN/api/version
       homepage.widget.mappings[0].label: Version
-      homepage.widget.mappings[0].field: version
     restart: unless-stopped
