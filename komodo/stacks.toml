@@ -1,0 +1,582 @@
+[[stack]]
+name = "adguardhome"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/adguardhome"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+"""
+
+[[stack]]
+name = "arrs"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/arrs"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+ignore_services = ["configarr"]
+environment = """
+DOMAIN=[[DOMAIN]]
+LIDARR_APIKEY=[[LIDARR_APIKEY]]
+RADARR_APIKEY=[[RADARR_APIKEY]]
+READARR_APIKEY=[[READARR_APIKEY]]
+SONARR_APIKEY=[[SONARR_APIKEY]]
+"""
+
+[[stack]]
+name = "authentik"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/authentik"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+AUTHENTIK_SECRET_KEY=[[AUTHENTIK_SECRET_KEY]]
+DOMAIN=[[DOMAIN]]
+EXTERNAL_DOMAIN=[[EXTERNAL_DOMAIN]]
+POSTGRES_DB=[[POSTGRES_DB]]
+POSTGRES_PASSWORD=[[POSTGRES_PASSWORD]]
+POSTGRES_USER=[[POSTGRES_USER]]
+"""
+
+[[stack]]
+name = "birdnet-go"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/birdnet-go"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+"""
+
+[[stack]]
+name = "books"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/grimmory"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DATABASE_URL=[[DATABASE_URL]]
+DB_PASSWORD=[[GRIMMORY_DB_PASSWORD]]
+DOMAIN=[[DOMAIN]]
+MYSQL_ROOT_PASSWORD=[[MYSQL_ROOT_PASSWORD]]
+"""
+
+[[stack]]
+name = "cliproxyapi"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/cli-proxy-api"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+MANAGEMENT_PASSWORD=[[MANAGEMENT_PASSWORD]]
+"""
+
+[[stack]]
+name = "cloudflared"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/cloudflared"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+TUNNEL_TOKEN=[[TUNNEL_TOKEN]]
+"""
+
+[[stack]]
+name = "dawarich"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/dawarich"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+ALLOW_EMAIL_PASSWORD_REGISTRATION=[[ALLOW_EMAIL_PASSWORD_REGISTRATION]]
+DOMAIN=[[DOMAIN]]
+OIDC_CLIENT_ID=[[DAWARICH_OIDC_CLIENT_ID]]
+OIDC_CLIENT_SECRET=[[DAWARICH_OIDC_CLIENT_SECRET]]
+OIDC_ISSUER=[[OIDC_ISSUER]]
+OIDC_REDIRECT_URI=[[OIDC_REDIRECT_URI]]
+"""
+
+[[stack]]
+name = "esphome"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/esphome"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+"""
+
+[[stack]]
+name = "evcc"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/evcc"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+HEALTHCHECK=[[HEALTHCHECK]]
+"""
+
+[[stack]]
+name = "freshrss"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/freshrss"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+OIDC_CLIENT_ID=[[FRESHRSS_OIDC_CLIENT_ID]]
+OIDC_CLIENT_SECRET=[[FRESHRSS_OIDC_CLIENT_SECRET]]
+OIDC_PROVIDER_METADATA_URL=[[OIDC_PROVIDER_METADATA_URL]]
+"""
+
+[[stack]]
+name = "gethomepage"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/homepage"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+HOMEPAGE_ALLOWED_HOSTS=[[HOMEPAGE_ALLOWED_HOSTS]]
+HOMEPAGE_VAR_AUTHENTIK_KEY=[[HOMEPAGE_VAR_AUTHENTIK_KEY]]
+HOMEPAGE_VAR_BAZARR_KEY=[[HOMEPAGE_VAR_BAZARR_KEY]]
+HOMEPAGE_VAR_FRESHRSS_PASSWORD=[[HOMEPAGE_VAR_FRESHRSS_PASSWORD]]
+HOMEPAGE_VAR_FRESHRSS_USER=[[HOMEPAGE_VAR_FRESHRSS_USER]]
+HOMEPAGE_VAR_IMMICH_KEY=[[HOMEPAGE_VAR_IMMICH_KEY]]
+HOMEPAGE_VAR_JELLYFIN_KEY=[[HOMEPAGE_VAR_JELLYFIN_KEY]]
+HOMEPAGE_VAR_LIDARR_KEY=[[HOMEPAGE_VAR_LIDARR_KEY]]
+HOMEPAGE_VAR_MEALIE_KEY=[[HOMEPAGE_VAR_MEALIE_KEY]]
+HOMEPAGE_VAR_PAPERLESS_PASSWORD=[[HOMEPAGE_VAR_PAPERLESS_PASSWORD]]
+HOMEPAGE_VAR_PAPERLESS_USER=[[HOMEPAGE_VAR_PAPERLESS_USER]]
+HOMEPAGE_VAR_PROWLARR_KEY=[[HOMEPAGE_VAR_PROWLARR_KEY]]
+HOMEPAGE_VAR_RADARR_KEY=[[HOMEPAGE_VAR_RADARR_KEY]]
+HOMEPAGE_VAR_READARR_KEY=[[HOMEPAGE_VAR_READARR_KEY]]
+HOMEPAGE_VAR_SABNZBD_KEY=[[HOMEPAGE_VAR_SABNZBD_KEY]]
+HOMEPAGE_VAR_SEERR_KEY=[[HOMEPAGE_VAR_SEERR_KEY]]
+HOMEPAGE_VAR_SONARR_KEY=[[HOMEPAGE_VAR_SONARR_KEY]]
+HOMEPAGE_VAR_TRAEFIK_PASSWORD=[[HOMEPAGE_VAR_TRAEFIK_PASSWORD]]
+HOMEPAGE_VAR_TRAEFIK_USER=[[HOMEPAGE_VAR_TRAEFIK_USER]]
+HOMEPAGE_VAR_KOMODO_KEY=[[HOMEPAGE_VAR_KOMODO_KEY]]
+HOMEPAGE_VAR_KOMODO_SECRET=[[HOMEPAGE_VAR_KOMODO_SECRET]]
+HOMEPAGE_VAR_GRIMMORY_USER=[[HOMEPAGE_VAR_GRIMMORY_USER]]
+HOMEPAGE_VAR_GRIMMORY_PASSWORD=[[HOMEPAGE_VAR_GRIMMORY_PASSWORD]]
+HOMEPAGE_VAR_SEMAPHORE_TOKEN=[[HOMEPAGE_VAR_SEMAPHORE_TOKEN]]
+HOMEPAGE_VAR_DAWARICH_KEY=[[HOMEPAGE_VAR_DAWARICH_KEY]]
+HOMEPAGE_VAR_GHOST_CONTENT_KEY=[[HOMEPAGE_VAR_GHOST_CONTENT_KEY]]
+"""
+
+[[stack]]
+name = "ghost-christophweigertcom-stack"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/ghost"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+DOMAIN_GHOST=[[DOMAIN_GHOST]]
+HOST=[[GHOST_HOST]]
+MAIL_FROM=[[MAIL_FROM]]
+MAIL_HOST=[[MAIL_HOST]]
+MAIL_PASS=[[MAIL_PASS]]
+MAIL_PORT=[[MAIL_PORT]]
+MAIL_USER=[[MAIL_USER]]
+"""
+
+[[stack]]
+name = "hermes"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+repo = "ChristophWeigert/lab"
+branch = "feat/hermes"
+webhook_enabled = false
+run_directory = "docker/hermes"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+HERMES_OIDC_CLIENT_ID=[[HERMES_OIDC_CLIENT_ID]]
+HERMES_OIDC_ISSUER=[[HERMES_OIDC_ISSUER]]
+"""
+
+[[stack]]
+name = "homelable"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/homelable"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+HOMELABLE_PASSWORD_HASH=[[HOMELABLE_PASSWORD_HASH]]
+HOMELABLE_SCANNER_RANGES=[[HOMELABLE_SCANNER_RANGES]]
+HOMELABLE_SECRET_KEY=[[HOMELABLE_SECRET_KEY]]
+UNIFI_API_KEY=[[UNIFI_API_KEY]]
+"""
+
+[[stack]]
+name = "immich"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/immich"
+file_paths = ["docker-compose.yml"]
+env_file_path = "komodo.env"
+environment = """
+DB_DATABASE_NAME=[[DB_DATABASE_NAME]]
+DB_HOSTNAME=[[DB_HOSTNAME]]
+DB_PASSWORD=[[IMMICH_DB_PASSWORD]]
+DB_USERNAME=[[DB_USERNAME]]
+DOMAIN=[[DOMAIN]]
+EXTERNAL_DOMAIN=[[EXTERNAL_DOMAIN]]
+EXTERNAL_HOST=[[EXTERNAL_HOST]]
+HOST=[[IMMICH_HOST]]
+REDIS_HOSTNAME=[[REDIS_HOSTNAME]]
+TYPESENSE_API_KEY=[[TYPESENSE_API_KEY]]
+"""
+
+[[stack]]
+name = "jellyfin"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/jellyfin"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+"""
+
+[[stack]]
+name = "mealie"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/mealie"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+OIDC_ADMIN_GROUP=[[OIDC_ADMIN_GROUP]]
+OIDC_AUTH_ENABLED=[[OIDC_AUTH_ENABLED]]
+OIDC_CLIENT_ID=[[MEALIE_OIDC_CLIENT_ID]]
+OIDC_CLIENT_SECRET=[[MEALIE_OIDC_CLIENT_SECRET]]
+OIDC_CONFIGURATION_URL=[[OIDC_CONFIGURATION_URL]]
+OIDC_USER_GROUP=[[OIDC_USER_GROUP]]
+OPENAI_API_KEY=[[OPENAI_API_KEY]]
+SMTP_AUTH_STRATEGY=[[SMTP_AUTH_STRATEGY]]
+SMTP_FROM_EMAIL=[[SMTP_FROM_EMAIL]]
+SMTP_FROM_NAME=[[SMTP_FROM_NAME]]
+SMTP_HOST=[[SMTP_HOST]]
+SMTP_PASSWORD=[[SMTP_PASSWORD]]
+SMTP_PORT=[[SMTP_PORT]]
+SMTP_USER=[[SMTP_USER]]
+"""
+
+[[stack]]
+name = "monitoring"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/influxdb"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+GRAFANA_PASSWORD=[[GRAFANA_PASSWORD]]
+GRAFANA_USERNAME=[[GRAFANA_USERNAME]]
+INFLUXDB_ADMIN_TOKEN=[[INFLUXDB_ADMIN_TOKEN]]
+INFLUXDB_BUCKET=[[INFLUXDB_BUCKET]]
+INFLUXDB_ORG=[[INFLUXDB_ORG]]
+INFLUXDB_PASSWORD=[[INFLUXDB_PASSWORD]]
+INFLUXDB_USERNAME=[[INFLUXDB_USERNAME]]
+"""
+
+[[stack]]
+name = "mqtt"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/mqtt"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+
+[[stack]]
+name = "paperlexx-ngx"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/paperless-ngx"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+PAPERLESS_ALLOWED_HOSTS=[[PAPERLESS_ALLOWED_HOSTS]]
+PAPERLESS_API_URL=[[PAPERLESS_API_URL]]
+PAPERLESS_CSRF_TRUSTED_ORIGINS=[[PAPERLESS_CSRF_TRUSTED_ORIGINS]]
+PAPERLESS_FILENAME_FORMAT_REMOVE_NONE=[[PAPERLESS_FILENAME_FORMAT_REMOVE_NONE]]
+PAPERLESS_SECRET_KEY=[[PAPERLESS_SECRET_KEY]]
+PAPERLESS_SOCIALACCOUNT_PROVIDERS=[[PAPERLESS_SOCIALACCOUNT_PROVIDERS]]
+"""
+
+[[stack]]
+name = "praxisnotiz"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+run_build = true
+git_account = "ChristophWeigert"
+repo = "ChristophWeigert/praxisnotiz"
+webhook_enabled = false
+run_directory = "."
+file_paths = [
+  "compose.nas.yml",
+  "compose.nas.noauth.yml"
+]
+env_file_path = "stack.env"
+environment = """
+PRAXISNOTIZ_AUTHENTIK_MIDDLEWARE=[[PRAXISNOTIZ_AUTHENTIK_MIDDLEWARE]]
+PRAXISNOTIZ_HOST=[[PRAXISNOTIZ_HOST]]
+PRAXISNOTIZ_TLS_ENTRYPOINT=[[PRAXISNOTIZ_TLS_ENTRYPOINT]]
+PRAXISNOTIZ_WORKER_TOKEN=[[PRAXISNOTIZ_WORKER_TOKEN]]
+"""
+
+[[stack]]
+name = "semaphoreui"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/semaphore"
+file_paths = ["docker-compose.yml"]
+env_file_path = "stack.env"
+environment = """
+ADMINPASSWORD=[[ADMINPASSWORD]]
+DOMAIN=[[DOMAIN]]
+KEY=[[KEY]]
+PASSWORD=[[PASSWORD]]
+SEMAPHORE_ADMIN_EMAIL=[[SEMAPHORE_ADMIN_EMAIL]]
+SEMAPHORE_ADMIN_NAME=[[SEMAPHORE_ADMIN_NAME]]
+"""
+
+[[stack]]
+name = "sparkyfitness"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/sparkyfitness"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+BETTER_AUTH_SECRET=[[BETTER_AUTH_SECRET]]
+DOMAIN=[[DOMAIN]]
+SPARKY_FITNESS_API_ENCRYPTION_KEY=[[SPARKY_FITNESS_API_ENCRYPTION_KEY]]
+SPARKY_FITNESS_DB_PASSWORD=[[SPARKY_FITNESS_DB_PASSWORD]]
+"""
+
+[[stack]]
+name = "traefik"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/traefik"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+BASIC_AUTH=[[BASIC_AUTH]]
+CF_DNS_API_TOKEN=[[CF_DNS_API_TOKEN]]
+DOMAIN=[[DOMAIN]]
+EMAIL=[[EMAIL]]
+EXTERNAL_DOMAIN=[[EXTERNAL_DOMAIN]]
+"""
+
+[[stack]]
+name = "unifi-mcp"
+[stack.config]
+server = "docker-vm"
+linked_repo = "lab"
+run_directory = "docker/unifi-mcp"
+file_paths = ["docker-compose.yaml"]
+environment = """
+DOMAIN=[[DOMAIN]]
+UNIFI_HOST=[[UNIFI_HOST]]
+UNIFI_USERNAME=[[UNIFI_USERNAME]]
+UNIFI_PASSWORD=[[UNIFI_PASSWORD]]
+UNIFI_MCP_HTTP_AUTH_TOKEN=[[UNIFI_MCP_HTTP_AUTH_TOKEN]]
+"""
+
+[[stack]]
+name = "uptime-kuma"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/uptimekuma"
+file_paths = ["docker-compose.yml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+"""
+
+[[stack]]
+name = "vaultwarden"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/vaultwarden"
+file_paths = ["docker-compose.yml"]
+env_file_path = "stack.env"
+environment = """
+ADMIN_TOKEN=[[ADMIN_TOKEN]]
+DOMAIN=[[DOMAIN]]
+"""
+
+[[stack]]
+name = "website-katharina"
+[stack.config]
+server = "docker-vm"
+poll_for_updates = true
+auto_update = true
+git_account = "ChristophWeigert"
+repo = "ChristophWeigert/website-katharina"
+webhook_enabled = false
+run_directory = "."
+file_paths = ["docker-compose.yml"]
+env_file_path = "stack.env"
+registry_provider = "ghcr.io"
+registry_account = "ChristophWeigert"
+environment = """
+DOMAIN=[[DOMAIN]]
+"""
+
+[[stack]]
+name = "wmbusmeters"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/wmbusmeters"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+MQTT_HOST=[[MQTT_HOST]]
+MQTT_PASSWORD=[[MQTT_PASSWORD]]
+MQTT_PORT=[[MQTT_PORT]]
+MQTT_USER=[[MQTT_USER]]
+"""
+
+[[stack]]
+name = "xpengtoolkit"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/xpeng"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+COMMAND_MODE=[[COMMAND_MODE]]
+HA_CONFIG_DIR=[[HA_CONFIG_DIR]]
+HA_TOKEN=[[HA_TOKEN]]
+HA_URL=[[HA_URL]]
+NAS_IP=[[NAS_IP]]
+NOTIFY_ON_SUCCESS=[[NOTIFY_ON_SUCCESS]]
+RENEW_TOKEN=[[RENEW_TOKEN]]
+SOLVER_TOKEN=[[SOLVER_TOKEN]]
+XPENG_EMAIL=[[XPENG_EMAIL]]
+XPENG_PASSWORD=[[XPENG_PASSWORD]]
+"""
+
+[[stack]]
+name = "zigbee2mqtt"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/zigbee2mqtt"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+"""

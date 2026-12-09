@@ -1,0 +1,6 @@
+[[repo]]
+name = "lab"
+[repo.config]
+repo = "ChristophWeigert/lab"
+# The export drops empty strings; without this the sync resets it to the default ".env".
+env_file_path = ""
