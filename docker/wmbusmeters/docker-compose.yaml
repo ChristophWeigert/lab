@@ -30,7 +30,7 @@ services:
 
   autoheal:
     # latest on purpose: the last release (1.2.0, 2021) is far older than the rebuilt latest image
-    image: willfarrell/autoheal:latest@sha256:3233da4c7c8e200011ef8cb2557d64dd643d21c870f88c745e57b95f5001c503
+    image: willfarrell/autoheal:latest@sha256:5b79cf4cf6e88ca6686e09f1456d2aa5b5f0244b18b856af560454920735f812
     container_name: wmbusmeters-autoheal
     restart: always
     environment:
