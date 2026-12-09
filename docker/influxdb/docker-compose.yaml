@@ -59,6 +59,7 @@ services:
       - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUXDB_ADMIN_TOKEN}
     networks:
       - proxy
+    restart: unless-stopped
     labels:
       traefik.enable: "true"
       traefik.http.routers.grafana.entrypoints: "websecure"
