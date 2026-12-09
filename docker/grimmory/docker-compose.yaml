@@ -58,7 +58,8 @@ services:
       traefik.http.routers.grimmory.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.grimmory.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.services.grimmory.loadbalancer.server.port: "6060"
-      homepage.group: Media
+      homepage.group: Media Hub
+      homepage.weight: 30
       homepage.name: Grimmory
       homepage.icon: sh-grimmory
       homepage.href: https://grimmory.$DOMAIN
@@ -91,7 +92,8 @@ services:
       traefik.http.routers.shelfmark.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.shelfmark.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.services.shelfmark.loadbalancer.server.port: "8084"
-      homepage.group: Media
+      homepage.group: Media Automation
+      homepage.weight: 80
       homepage.name: Shelfmark
       homepage.icon: shelfmark
       homepage.href: https://shelfmark.$DOMAIN

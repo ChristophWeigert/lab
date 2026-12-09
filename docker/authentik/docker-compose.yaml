@@ -51,7 +51,8 @@ services:
       traefik.http.routers.authentik.tls.certresolver: "production"
       traefik.http.services.authentik.loadbalancer.server.port: "9000"
       traefik.docker.network: "proxy"
-      homepage.group: Services
+      homepage.group: Infrastructure
+      homepage.weight: 70
       homepage.name: Authentik
       homepage.icon: authentik
       homepage.href: https://authentik.$DOMAIN

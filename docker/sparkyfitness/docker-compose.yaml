@@ -84,7 +84,8 @@ services:
       traefik.http.routers.sparkyfitness.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.services.sparkyfitness.loadbalancer.server.port: "80"
       traefik.docker.network: "proxy"
-      homepage.group: Services
+      homepage.group: Personal & Apps
+      homepage.weight: 70
       homepage.name: SparkyFitness
       homepage.icon: sh-sparkyfitness
       homepage.href: https://sparkyfitness.$DOMAIN

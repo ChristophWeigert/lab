@@ -45,10 +45,10 @@ services:
       traefik.http.routers.http-catchall.middlewares: redirect-to-https
       traefik.http.middlewares.redirect-to-https.redirectscheme.scheme: https
       homepage.name: Traefik
-      homepage.group: Services
+      homepage.group: Infrastructure
+      homepage.weight: 50
       homepage.icon: traefik
       homepage.href: https://traefik.$DOMAIN
-      homepage.description: Traefikmanagement
       homepage.widget.type: traefik
       homepage.widget.url: https://traefik.$DOMAIN
       homepage.widget.username: "{{HOMEPAGE_VAR_TRAEFIK_USER}}"

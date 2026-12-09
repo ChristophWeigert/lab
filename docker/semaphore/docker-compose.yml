@@ -37,12 +37,9 @@ services:
       traefik.http.routers.semaphore.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.semaphore.tls.domains[0].sans: "*.$DOMAIN"
       traefik.docker.network: "proxy"
-      homepage.group: Services
+      homepage.group: Tools & Telemetry
+      homepage.weight: 40
       homepage.name: Semaphore UI
       homepage.icon: semaphore
       homepage.href: https://semaphoreui.$DOMAIN
-      homepage.widget.type: customapi
-      homepage.widget.url: https://semaphoreui.$DOMAIN/api/projects
-      homepage.widget.headers.Authorization: "Bearer {{HOMEPAGE_VAR_SEMAPHORE_TOKEN}}"
-      homepage.widget.mappings[0].label: Projects
-      homepage.widget.mappings[0].format: size
+      homepage.description: Ansible automation

@@ -56,11 +56,11 @@ services:
       traefik.http.routers.paperless-ngx.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.paperless-ngx.tls.domains[0].sans: "*.$DOMAIN"
       traefik.docker.network: "proxy"
-      homepage.name: paperless-ngx
-      homepage.group: Services
+      homepage.name: Paperless-ngx
+      homepage.group: Personal & Apps
+      homepage.weight: 20
       homepage.icon: paperless-ngx
       homepage.href: https://paperless-ngx.$DOMAIN
-      homepage.description: paperless-ngx
       homepage.widget.type: paperlessngx
       homepage.widget.url: https://paperless-ngx.$DOMAIN
       homepage.widget.username: "{{HOMEPAGE_VAR_PAPERLESS_USER}}"

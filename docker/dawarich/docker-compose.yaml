@@ -64,7 +64,8 @@ services:
       traefik.http.routers.dawarich.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.services.dawarich.loadbalancer.server.port: "3000"
       traefik.docker.network: "proxy"
-      homepage.group: Services
+      homepage.group: Personal & Apps
+      homepage.weight: 50
       homepage.name: Dawarich
       homepage.icon: dawarich
       homepage.href: https://dawarich.$DOMAIN
