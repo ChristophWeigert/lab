@@ -2,6 +2,7 @@
 # delete stays off: resources missing from these files are left alone.
 # Secrets never go here: environments only reference Komodo Variables as [[NAME]].
 # Fields left out reset to Komodo defaults on sync, so change config here, not in the UI.
+# Exception: this sync is busy while it runs and can't update its own entry; mirror edits to this block in the UI.
 # Create this sync with only these three fields; anything else shows up as a pending update.
 # Running the sync updates stack config but does not redeploy; deploy-on-merge only reacts to compose/env file changes.
 [[resource_sync]]
