@@ -58,11 +58,13 @@ This project manages 20+ containerized services including media servers, home au
    docker-compose -f docker/traefik/docker-compose.yaml up -d
    ```
    Day to day, Komodo deploys the `docker/<service>` stacks from this repo.
+   Komodo itself runs by hand on the Docker VM, from `/opt/komodo`.
+   Existing deployment: recreate core only (see `docker/komodo/docker-compose.yaml`).
    ```bash
-   # Komodo itself runs by hand on the Docker VM, from /opt/komodo
-   # Existing deployment: recreate core only (see docker/komodo/docker-compose.yaml).
    docker compose -p komodo --env-file compose.env up -d --no-deps core
-   # Fresh install only, with KOMODO_OIDC_ENABLED=false until `admin` exists:
+   ```
+   Fresh install only, with `KOMODO_OIDC_ENABLED=false` until `admin` exists:
+   ```bash
    docker compose -p komodo --env-file compose.env up -d
    ```
 
