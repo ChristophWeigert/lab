@@ -15,7 +15,6 @@ DOMAIN=[[DOMAIN]]
 [[stack]]
 name = "arrs"
 [stack.config]
-ignore_services = ["configarr"]
 server = "docker-vm"
 auto_pull = false
 linked_repo = "lab"
@@ -23,6 +22,7 @@ webhook_enabled = false
 run_directory = "docker/arrs"
 file_paths = ["docker-compose.yaml"]
 env_file_path = "stack.env"
+ignore_services = ["configarr"]
 environment = """
 DOMAIN=[[DOMAIN]]
 LIDARR_APIKEY=[[LIDARR_APIKEY]]
@@ -208,6 +208,11 @@ HOMEPAGE_VAR_TRAEFIK_PASSWORD=[[HOMEPAGE_VAR_TRAEFIK_PASSWORD]]
 HOMEPAGE_VAR_TRAEFIK_USER=[[HOMEPAGE_VAR_TRAEFIK_USER]]
 HOMEPAGE_VAR_KOMODO_KEY=[[HOMEPAGE_VAR_KOMODO_KEY]]
 HOMEPAGE_VAR_KOMODO_SECRET=[[HOMEPAGE_VAR_KOMODO_SECRET]]
+HOMEPAGE_VAR_GRIMMORY_USER=[[HOMEPAGE_VAR_GRIMMORY_USER]]
+HOMEPAGE_VAR_GRIMMORY_PASSWORD=[[HOMEPAGE_VAR_GRIMMORY_PASSWORD]]
+HOMEPAGE_VAR_SEMAPHORE_TOKEN=[[HOMEPAGE_VAR_SEMAPHORE_TOKEN]]
+HOMEPAGE_VAR_DAWARICH_KEY=[[HOMEPAGE_VAR_DAWARICH_KEY]]
+HOMEPAGE_VAR_GHOST_CONTENT_KEY=[[HOMEPAGE_VAR_GHOST_CONTENT_KEY]]
 """
 
 [[stack]]

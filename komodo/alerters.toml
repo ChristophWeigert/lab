@@ -1,0 +1,12 @@
+[[alerter]]
+name = "home-assistant"
+[alerter.config]
+enabled = true
+endpoint.type = "Custom"
+endpoint.params.url = "http://192.168.1.208:8123/api/webhook/[[KOMODO_HA_WEBHOOK_ID]]"
+alert_types = [
+  "ServerUnreachable",
+  "ServerDisk",
+  "StackStateChange",
+  "ProcedureFailed"
+]
