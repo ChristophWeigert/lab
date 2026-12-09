@@ -30,7 +30,8 @@ services:
       traefik.http.routers.evcc.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.evcc.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.routers.evcc.tls: "true"
-      homepage.group: Services
+      homepage.group: Smart Home & Energy
+      homepage.weight: 20
       homepage.name: EVCC
       homepage.icon: evcc
       homepage.href: https://evcc.$DOMAIN

@@ -35,9 +35,10 @@ services:
       traefik.http.routers.ghost.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.routers.ghost.tls.certresolver: "production"
       traefik.docker.network: "proxy"
-      homepage.group: Hosting
+      homepage.group: Personal & Apps
+      homepage.weight: 80
       homepage.name: Ghost
-      homepage.icon: ghost
+      homepage.icon: si-ghost-#ffffff
       homepage.href: https://$HOST
       # Ghost only accepts the Content API key as a query parameter.
       homepage.widget.type: customapi

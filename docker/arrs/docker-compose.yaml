@@ -69,7 +69,8 @@ services:
       traefik.http.routers.sabnzbd.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.routers.sabnzbd.tls: "true"
       traefik.docker.network: "proxy"
-      homepage.group: Media
+      homepage.group: Media Automation
+      homepage.weight: 70
       homepage.name: SABnzbd
       homepage.icon: sabnzbd
       homepage.href: https://sabnzbd.$DOMAIN
@@ -96,7 +97,8 @@ services:
       traefik.http.routers.seerr.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.seerr.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.routers.seerr.tls: "true"
-      homepage.group: Media
+      homepage.group: Media Hub
+      homepage.weight: 20
       homepage.name: Seerr
       homepage.icon: seerr
       homepage.href: https://request.$DOMAIN
@@ -136,7 +138,8 @@ services:
       traefik.http.routers.sonarr.rule: "Host(`sonarr.$DOMAIN`)"
       traefik.http.routers.sonarr.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.sonarr.tls.domains[0].sans: "*.$DOMAIN"
-      homepage.group: Media
+      homepage.group: Media Automation
+      homepage.weight: 10
       homepage.name: Sonarr
       homepage.icon: sonarr
       homepage.href: https://sonarr.$DOMAIN
@@ -167,7 +170,8 @@ services:
       traefik.http.routers.bazarr.rule: "Host(`bazarr.$DOMAIN`)"
       traefik.http.routers.bazarr.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.bazarr.tls.domains[0].sans: "*.$DOMAIN"
-      homepage.group: Media
+      homepage.group: Media Automation
+      homepage.weight: 50
       homepage.name: Bazarr
       homepage.icon: bazarr
       homepage.href: https://bazarr.$DOMAIN
@@ -196,7 +200,8 @@ services:
       traefik.http.routers.readarr.rule: "Host(`readarr.$DOMAIN`)"
       traefik.http.routers.readarr.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.readarr.tls.domains[0].sans: "*.$DOMAIN"
-      homepage.group: Media
+      homepage.group: Media Automation
+      homepage.weight: 40
       homepage.name: Readarr
       homepage.icon: readarr
       homepage.href: https://readarr.$DOMAIN
@@ -225,7 +230,8 @@ services:
       traefik.http.routers.lidarr.rule: "Host(`lidarr.$DOMAIN`)"
       traefik.http.routers.lidarr.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.lidarr.tls.domains[0].sans: "*.$DOMAIN"
-      homepage.group: Media
+      homepage.group: Media Automation
+      homepage.weight: 30
       homepage.name: Lidarr
       homepage.icon: lidarr
       homepage.href: https://lidarr.$DOMAIN
@@ -254,7 +260,8 @@ services:
       traefik.http.routers.radarr.rule: "Host(`radarr.$DOMAIN`)"
       traefik.http.routers.radarr.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.radarr.tls.domains[0].sans: "*.$DOMAIN"
-      homepage.group: Media
+      homepage.group: Media Automation
+      homepage.weight: 20
       homepage.name: Radarr
       homepage.icon: radarr
       homepage.href: https://radarr.$DOMAIN
@@ -281,7 +288,8 @@ services:
       traefik.http.routers.prowlarr.rule: "Host(`prowlarr.$DOMAIN`)"
       traefik.http.routers.prowlarr.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.prowlarr.tls.domains[0].sans: "*.$DOMAIN"
-      homepage.group: Media
+      homepage.group: Media Automation
+      homepage.weight: 60
       homepage.name: Prowlarr
       homepage.icon: prowlarr
       homepage.href: https://prowlarr.$DOMAIN

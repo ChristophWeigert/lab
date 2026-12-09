@@ -39,8 +39,10 @@ services:
       traefik.http.routers.cli-proxy-api.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.cli-proxy-api.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.routers.cli-proxy-api.tls: "true"
-      homepage.group: Services
+      homepage.group: Tools & Telemetry
+      homepage.weight: 60
       homepage.name: CLIProxyAPI
       homepage.icon: mdi-api
       homepage.href: https://cliproxy.$DOMAIN/management.html
+      homepage.description: API proxy
     restart: unless-stopped

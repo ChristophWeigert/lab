@@ -62,10 +62,10 @@ services:
       traefik.http.services.komodo.loadbalancer.server.port: "9120"
       traefik.docker.network: "proxy"
       homepage.name: Komodo
-      homepage.group: Services
+      homepage.group: Infrastructure
+      homepage.weight: 60
       homepage.icon: komodo.png
       homepage.href: https://komodo.$DOMAIN
-      homepage.description: Komodo
       homepage.widget.type: komodo
       homepage.widget.url: https://komodo.$DOMAIN
       homepage.widget.key: "{{HOMEPAGE_VAR_KOMODO_KEY}}"

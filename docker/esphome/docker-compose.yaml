@@ -23,7 +23,8 @@ services:
       traefik.http.routers.esphome.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.esphome.tls.domains[0].sans: "*.$DOMAIN"
       traefik.http.routers.esphome.tls: "true"
-      homepage.group: Services
+      homepage.group: Smart Home & Energy
+      homepage.weight: 40
       homepage.name: ESPHome
       homepage.icon: esphome
       homepage.href: https://esphome.$DOMAIN

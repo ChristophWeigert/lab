@@ -29,11 +29,11 @@ services:
       traefik.http.routers.freshrss.tls.domains[0].main: "$DOMAIN"
       traefik.http.routers.freshrss.tls.domains[0].sans: "*.$DOMAIN"
       traefik.docker.network: "proxy"
-      homepage.name: Fresh RSS
-      homepage.group: Services
+      homepage.name: FreshRSS
+      homepage.group: Personal & Apps
+      homepage.weight: 40
       homepage.icon: freshrss.png
       homepage.href: https://rss.$DOMAIN
-      homepage.description: Fresh RSS
       homepage.widget.type: freshrss
       homepage.widget.url: https://rss.$DOMAIN
       homepage.widget.username: "{{HOMEPAGE_VAR_FRESHRSS_USER}}"
