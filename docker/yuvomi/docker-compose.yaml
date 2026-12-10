@@ -36,14 +36,15 @@ services:
       OIDC_REDIRECT_URI: https://yuvomi.$DOMAIN/api/v1/auth/oidc/callback
       EMAIL_SMTP_HOST: $SMTP_HOST
       EMAIL_SMTP_PORT: $SMTP_PORT
-      EMAIL_SMTP_SECURE: starttls
+      # EMAIL_SMTP_SECURE left unset: defaults to starttls and stays editable in Settings > Household > Email.
       EMAIL_SMTP_USER: $SMTP_USER
       EMAIL_SMTP_PASS: $SMTP_PASSWORD
       EMAIL_FROM_ADDRESS: $SMTP_FROM_EMAIL
       EMAIL_FROM_NAME: Yuvomi
-      # Mealie mirror and ICS feeds (e.g. Home Assistant) live on the LAN; both are blocked by default SSRF protection.
+      # Mealie mirror, ICS feeds and Home Assistant webhooks live on the LAN; Yuvomi blocks private targets by default.
       RECIPE_PROVIDER_ALLOW_PRIVATE_NETWORK: "true"
       ICS_SUBSCRIPTION_ALLOW_PRIVATE_NETWORK: "true"
+      NOTIFICATION_ALLOW_PRIVATE_NETWORK: "true"
     healthcheck:
       test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health', r => process.exit(r.statusCode === 200 ? 0 : 1))"]
       interval: 30s
