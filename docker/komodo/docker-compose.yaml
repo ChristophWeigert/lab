@@ -19,7 +19,7 @@ networks:
 
 services:
   mongo:
-    image: mongo:8.3.18@sha256:19ff07e5287e53fda5f44b72880109fda006d97f3120f512b10af9ccbf6c2b77
+    image: mongo:9.0.9@sha256:0a914fea59146911ea5109112e93a7a2013d8f5c606aae12d86ad3c17b9df4ff
     labels:
       komodo.skip: ""
     command: --quiet --wiredTigerCacheSizeGB 0.25
