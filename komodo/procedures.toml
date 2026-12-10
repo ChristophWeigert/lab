@@ -48,5 +48,5 @@ config.schedule_timezone = "Europe/Berlin"
 name = "deploy changed stacks"
 enabled = true
 executions = [
-  { execution.type = "BatchDeployStackIfChanged", execution.params.pattern = "freshrss, mealie, gethomepage, jellyfin, arrs, esphome, birdnet-go, evcc, wmbusmeters, zigbee2mqtt, xpengtoolkit, homelable, cliproxyapi, books, ghost-christophweigertcom-stack, sparkyfitness, dawarich, semaphoreui, uptime-kuma, cloudflared, hermes, paperlexx-ngx, vaultwarden, authentik, traefik, mqtt, adguardhome, monitoring, immich, website-katharina, praxisnotiz", execution.params.tags = [], enabled = true }
+  { execution.type = "BatchDeployStackIfChanged", execution.params.pattern = "freshrss, mealie, gethomepage, jellyfin, arrs, esphome, birdnet-go, evcc, wmbusmeters, zigbee2mqtt, xpengtoolkit, homelable, cliproxyapi, books, ghost-christophweigertcom-stack, sparkyfitness, dawarich, semaphoreui, uptime-kuma, cloudflared, hermes, paperlexx-ngx, vaultwarden, authentik, traefik, mqtt, adguardhome, monitoring, immich, website-katharina, praxisnotiz, yuvomi", execution.params.tags = [], enabled = true }
 ]
