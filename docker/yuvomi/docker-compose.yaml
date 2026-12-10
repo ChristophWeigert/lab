@@ -1,9 +1,8 @@
 # Komodo stack env:
 #   DOMAIN
 #   YUVOMI_DB_ENCRYPTION_KEY   (openssl rand -hex 32; never change it, a lost key = lost DB)
-#   YUVOMI_OIDC_ISSUER         (authentik: https://<authentik>/application/o/yuvomi/)
-#   YUVOMI_OIDC_CLIENT_ID / YUVOMI_OIDC_CLIENT_SECRET
 #   SMTP_* (shared with mealie)
+# Password login for now; authentik OIDC (OIDC_ISSUER/CLIENT_ID/CLIENT_SECRET) can be added later.
 # SESSION_SECRET is generated on first start and kept in the data volume.
 volumes:
   yuvomi-data:
@@ -30,10 +29,6 @@ services:
       BASE_URL: https://yuvomi.$DOMAIN
       SESSION_SECURE: "true"
       TRUST_PROXY: 1
-      OIDC_ISSUER: $YUVOMI_OIDC_ISSUER
-      OIDC_CLIENT_ID: $YUVOMI_OIDC_CLIENT_ID
-      OIDC_CLIENT_SECRET: $YUVOMI_OIDC_CLIENT_SECRET
-      OIDC_REDIRECT_URI: https://yuvomi.$DOMAIN/api/v1/auth/oidc/callback
       EMAIL_SMTP_HOST: $SMTP_HOST
       EMAIL_SMTP_PORT: $SMTP_PORT
       # EMAIL_SMTP_SECURE left unset: defaults to starttls and stays editable in Settings > Household > Email.
