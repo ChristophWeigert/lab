@@ -569,6 +569,29 @@ XPENG_PASSWORD=[[XPENG_PASSWORD]]
 """
 
 [[stack]]
+name = "yuvomi"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/yuvomi"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+SMTP_FROM_EMAIL=[[SMTP_FROM_EMAIL]]
+SMTP_HOST=[[SMTP_HOST]]
+SMTP_PASSWORD=[[SMTP_PASSWORD]]
+SMTP_PORT=[[SMTP_PORT]]
+SMTP_USER=[[SMTP_USER]]
+YUVOMI_DB_ENCRYPTION_KEY=[[YUVOMI_DB_ENCRYPTION_KEY]]
+YUVOMI_OIDC_CLIENT_ID=[[YUVOMI_OIDC_CLIENT_ID]]
+YUVOMI_OIDC_CLIENT_SECRET=[[YUVOMI_OIDC_CLIENT_SECRET]]
+YUVOMI_OIDC_ISSUER=[[YUVOMI_OIDC_ISSUER]]
+"""
+
+[[stack]]
 name = "zigbee2mqtt"
 [stack.config]
 server = "docker-vm"
