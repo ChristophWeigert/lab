@@ -137,5 +137,46 @@
       // main only has 4.x notes; bump this when moving to tika 4
       changelogUrl: 'https://github.com/apache/tika/blob/branch_3x/CHANGES.txt',
     },
+    // No GitHub releases; the notes are on the MongoDB docs page per major.minor.
+    {
+      matchPackageNames: [
+        'mongo',
+      ],
+      // digest updates have no newMajor/newMinor
+      matchUpdateTypes: [
+        'major',
+        'minor',
+        'patch',
+      ],
+      changelogUrl: 'https://www.mongodb.com/docs/manual/release-notes/{{{newMajor}}}.{{{newMinor}}}/',
+    },
+    // influxdata/influxdb tags are `vX.Y.Z` without `-alpine`, so notes can't be matched: link the release.
+    {
+      matchPackageNames: [
+        'docker.io/library/influxdb',
+      ],
+      // digest updates have no newMajor/newMinor/newPatch
+      matchUpdateTypes: [
+        'major',
+        'minor',
+        'patch',
+      ],
+      changelogUrl: 'https://github.com/influxdata/influxdb/releases/tag/v{{{newMajor}}}.{{{newMinor}}}.{{{newPatch}}}',
+    },
+    // The renewal app has no releases or changelog; its commits are the only notes.
+    {
+      matchPackageNames: [
+        'ghcr.io/xpengtoolkit/xpeng-renew',
+      ],
+      changelogUrl: 'https://github.com/xpengtoolkit/xpengtoolkit/commits/main/xpeng_renew',
+    },
+    // The image lands before the GitHub release, and automerge closed the PR before notes existed.
+    {
+      matchPackageNames: [
+        'grafana/grafana',
+        'eceasy/cli-proxy-api',
+      ],
+      minimumReleaseAge: '3 hours',
+    },
   ],
 }
