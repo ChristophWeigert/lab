@@ -12,7 +12,7 @@ services:
     container_name: evcc
     networks: 
       - proxy
-    image: evcc/evcc:0.320.0@sha256:71b4eacd8c1c859925d36c6b9400fa5cc93d33fb1da918dee1b72b53c1a3f8ad
+    image: evcc/evcc:0.321.0@sha256:22e4fa39d341002b0e6428702c58f0cc61f124bd53b160222aeecad2634f3e08
     ports:
       - 4712:4712/tcp
     volumes:
