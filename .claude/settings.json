@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Bash(git * --hard*)",
+      "Bash(git checkout -- *)",
+      "Bash(git clean *)",
+      "Bash(git restore *)",
+      "PowerShell(git * --hard*)",
+      "PowerShell(git checkout -- *)",
+      "PowerShell(git clean *)",
+      "PowerShell(git restore *)",
+      "Bash(ansible-playbook *)",
+      "PowerShell(ansible-playbook *)",
+      "Bash(curl *api.github.com*)",
+      "PowerShell(curl *api.github.com*)",
+      "PowerShell(Invoke-RestMethod *api.github.com*)",
+      "PowerShell(Invoke-WebRequest *api.github.com*)",
+      "Bash(ssh -i *)",
+      "Bash(ssh * -i *)",
+      "PowerShell(ssh -i *)",
+      "PowerShell(ssh * -i *)"
+    ]
+  }
+}
