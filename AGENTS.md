@@ -16,5 +16,7 @@ image: ghcr.io/koenkk/zigbee2mqtt:2.14.2@sha256:addbfb08fcef2e4477de153563611824
 
 - Lint YAML exactly like CI (`.github/workflows/yaml-linter.yml`): run this in Docker from the repo root, in PowerShell (Git Bash rewrites `/w`):
   `docker run --rm -v "${PWD}:/w" -w /w --entrypoint sh cytopia/yamllint -c "find . -type f -name '*.yaml' -o -name '*.yml' ! -path './ansible/*' -exec yamllint {} +"`
-- Call the GitHub API with `gh api`, never bare `curl` to api.github.com.
-- SSH to the Docker host with its `~/.ssh/config` alias, never `-i <path>`.
+- Call the GitHub API with `gh api`, not bare `curl` to api.github.com: `gh` already has the login.
+- SSH to the Docker host with its `~/.ssh/config` alias, not `-i <path>`: the alias picks the right key and user.
+- Running `ansible-playbook` changes the live hosts, so leave it to the user. `.claude/settings.json` denies it, along
+  with the two rules above and git commands that discard uncommitted work.
