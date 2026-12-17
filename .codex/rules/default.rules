@@ -1,0 +1,44 @@
+# Codex follows the same "never" list as Claude Code (.claude/settings.json). Codex loads this file only for trusted
+# projects (fleet's codex/config.toml trusts this repo). Rules match a command's first words, so a form like
+# `git -C <dir> reset --hard` is not caught, and on Windows Codex leaves a PowerShell command with a bare `--`
+# unchecked, so `git checkout -- <file>` gets through there.
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Discards uncommitted work, possibly another session's. Commit it, or use git stash push -m <tag>.",
+    match = ["git reset --hard origin/main"],
+    not_match = ["git reset -q -- file.txt"],
+)
+
+prefix_rule(
+    pattern = ["git", "checkout", ["--", "."]],
+    decision = "forbidden",
+    justification = "Discards uncommitted changes. Use git stash push -m <tag> or a WIP commit.",
+    match = ["git checkout -- file.txt", "git checkout ."],
+    not_match = ["git checkout -b feature"],
+)
+
+prefix_rule(
+    pattern = ["git", "clean"],
+    decision = "forbidden",
+    justification = "Deletes untracked files for good. List them with git status --ignored and ask the user.",
+)
+
+prefix_rule(
+    pattern = ["git", "restore"],
+    decision = "forbidden",
+    justification = "Discards uncommitted changes. To unstage a file, use git reset -q -- <path>.",
+)
+
+prefix_rule(
+    pattern = ["ansible-playbook"],
+    decision = "forbidden",
+    justification = "Changes the real hosts. Leave playbook runs to the user.",
+)
+
+prefix_rule(
+    pattern = ["ssh", "-i"],
+    decision = "forbidden",
+    justification = "Keys stay out of agent commands. Use the ssh config alias, e.g. ssh docker-vm.",
+)
