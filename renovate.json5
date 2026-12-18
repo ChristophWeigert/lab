@@ -13,7 +13,6 @@
     ':separateMultipleMajorReleases',
     ':automergeStableNonMajor',
     ':automergeDigest',
-    ':skipStatusChecks',
   ],
   hostRules: [
     {
