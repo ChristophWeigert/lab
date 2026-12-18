@@ -276,7 +276,11 @@ find ansible/ -name '*.y*ml' -exec ansible-playbook --syntax-check {} \;
 
 ### CI/CD
 
-GitHub Actions automatically runs `ansible-lint` on all pull requests and pushes to main branch.
+On pull requests and pushes to `main`, GitHub Actions runs `ansible-lint` for Ansible changes and
+checks other YAML changes with `yamllint` and `docker compose config`. Compose validation skips
+variable interpolation and service env files, so it only checks the configuration structure.
+CodeQL scans GitHub Actions on workflow and action changes in pull requests, every push to
+`main`, and weekly.
 
 ## Backup Strategy
 

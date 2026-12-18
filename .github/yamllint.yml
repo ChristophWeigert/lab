@@ -1,0 +1,18 @@
+---
+extends: default
+ignore: |
+  /ansible/
+
+# Allow existing .yaml formatting without relaxing checks on .yml stacks.
+rules:
+  line-length:
+    ignore: &compose |
+      /docker/**/docker-compose.yaml
+  brackets:
+    ignore: *compose
+  colons:
+    ignore: *compose
+  trailing-spaces:
+    ignore: *compose
+  new-line-at-end-of-file:
+    ignore: *compose
