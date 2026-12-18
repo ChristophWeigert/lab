@@ -1,0 +1,3 @@
+# CI linting needs the community.docker collection bundled with Ansible.
+ansible==15.1.0
+ansible-lint==26.11.1

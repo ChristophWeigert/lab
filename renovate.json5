@@ -42,6 +42,12 @@
       commitMessageTopic: 'image {{depName}}',
     },
     {
+      matchManagers: ['docker-compose'],
+      matchFileNames: ['docker/**/docker-compose.y*ml'],
+      matchUpdateTypes: ['digest'],
+      groupName: '{{parentDir}} image digests',
+    },
+    {
       matchPackageNames: [
         '/jellyfin/',
       ],

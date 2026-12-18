@@ -1,15 +1,23 @@
 ---
-# yamllint disable rule:line-length
-
-name: YAML Lint
+name: YAML and Compose
 
 "on":
   push:
-    branches:
-      - main
+    branches: [main]
+    paths: &yaml
+      - '**/*.yaml'
+      - '**/*.yml'
+      - '!ansible/**'
   pull_request:
-    branches:
-      - main
+    branches: [main]
+    paths: *yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   lint:
@@ -17,12 +25,14 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Install yamllint
-        # apt on newer ubuntu-latest images no longer ships yamllint; pipx is preinstalled.
-        run: pipx install yamllint
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
       - name: Lint YAML files
+        run: yamllint -c .github/yamllint.yml .
+
+      - name: Validate Compose files without deployment secrets
+        shell: bash
         run: |
-          find . -type f -name '*.yaml' -o -name '*.yml' ! -path "./ansible/*" -exec yamllint {} \+
+          git ls-files -z '*compose.yaml' '*compose.yml' |
+            xargs -0 -r -I '{}' docker compose -f '{}' config --quiet \
+              --no-interpolate --no-env-resolution

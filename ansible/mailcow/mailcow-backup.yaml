@@ -5,6 +5,7 @@
   tasks:
     - name: Backup mailcow locally
       ansible.builtin.command: /opt/mailcow-dockerized/helper-scripts/backup_and_restore.sh backup all --delete-days 3
+      changed_when: true
       args:
         chdir: "/opt/mailcow-dockerized"
       environment:

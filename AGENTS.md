@@ -15,7 +15,9 @@ image: ghcr.io/koenkk/zigbee2mqtt:2.14.2@sha256:addbfb08fcef2e4477de153563611824
 ## Checks and access
 
 - Lint YAML exactly like CI (`.github/workflows/yaml-linter.yml`): run this in Docker from the repo root, in PowerShell (Git Bash rewrites `/w`):
-  `docker run --rm -v "${PWD}:/w" -w /w --entrypoint sh cytopia/yamllint -c "find . -type f -name '*.yaml' -o -name '*.yml' ! -path './ansible/*' -exec yamllint {} +"`
+  `docker run --rm -v "${PWD}:/w" -w /w --entrypoint sh cytopia/yamllint -c "yamllint -c .github/yamllint.yml ."`
+- Check Compose files with `docker compose -f <file> config --quiet --no-interpolate --no-env-resolution`.
+  This validates the structure without loading deployment secrets.
 - Call the GitHub API with `gh api`, not bare `curl` to api.github.com: `gh` already has the login.
 - SSH to the Docker host as `ssh docker-vm` (its `~/.ssh/config` alias), not `-i <path>`: the alias picks the right
   key and user, and agents can't read `~/.ssh`.

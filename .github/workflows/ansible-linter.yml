@@ -1,13 +1,22 @@
 ---
-name: ANSIBLE Lint
+name: Ansible lint
 
 "on":
   push:
-    branches:
-      - main
+    branches: [main]
+    paths: &ansible
+      - 'ansible/**'
+      - '.github/workflows/ansible-linter.yml'
   pull_request:
-    branches:
-      - main
+    branches: [main]
+    paths: *ansible
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   lint:
@@ -15,13 +24,11 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: ansible-lint
-        run: |
-          pip install ansible-lint
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
       - name: Lint Ansible playbooks
-        continue-on-error: true
         run: |
-          find ansible/ -name '*.y*ml' -exec ansible-lint -p {} \+
+          python -m venv "$RUNNER_TEMP/lint"
+          source "$RUNNER_TEMP/lint/bin/activate"
+          pip install -r ansible/requirements.txt
+          ansible-lint ansible/
