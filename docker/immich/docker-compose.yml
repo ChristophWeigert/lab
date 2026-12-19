@@ -9,7 +9,7 @@ networks:
 services:
   immich-server:
     container_name: immich_server
-    image: ghcr.io/immich-app/immich-server:v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
+    image: ghcr.io/immich-app/immich-server:v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0
     volumes:
       - immich_upload:/usr/src/app/upload/upload
       - immich_thumbs:/usr/src/app/upload/thumbs
@@ -52,7 +52,7 @@ services:
 
   immich-machine-learning:
     container_name: immich_machine_learning
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3-openvino@sha256:6f28fddebf819cd1f3e205773789459a622fdfdb2e3d0a76677c7fc26ba1d62e
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.0-openvino@sha256:14709dda5c57c34d3537eb21c21d4741e22835c5d385d131094097dc4307d75c
     volumes:
       - model-cache:/cache
       - /dev/bus/usb:/dev/bus/usb
