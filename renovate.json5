@@ -79,6 +79,30 @@
       ],
       sourceUrl: 'https://github.com/router-for-me/CLIProxyAPI',
     },
+    // linuxserver image repos only publish image-build releases; the apps publish the notes.
+    {
+      matchPackageNames: [
+        'ghcr.io/linuxserver/sabnzbd',
+      ],
+      sourceUrl: 'https://github.com/sabnzbd/sabnzbd',
+    },
+    {
+      matchPackageNames: [
+        'ghcr.io/linuxserver/bazarr',
+      ],
+      sourceUrl: 'https://github.com/morpheus65535/bazarr',
+    },
+    // The X.Y.0 GitHub release is only a link; the full notes and breaking changes are on the site.
+    {
+      matchPackageNames: [
+        'esphome/esphome',
+      ],
+      matchUpdateTypes: [
+        'major',
+        'minor',
+      ],
+      changelogUrl: 'https://esphome.io/changelog/{{{newMajor}}}.{{{newMinor}}}.0.html',
+    },
     // Monorepo tags (`network/vX.Y.Z`, `version/X.Y.Z`): the optional prefix keeps
     // image tags unchanged but lets the GitHub release tags match.
     {
