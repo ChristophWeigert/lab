@@ -15,7 +15,7 @@ volumes:
 
 services:
   homelable-backend:
-    image: ghcr.io/pouzor/homelable-backend:3.8.0@sha256:f4f8b8061af27084c793803614e0009f3440fbbf7cc12033438868a86452d60a
+    image: ghcr.io/pouzor/homelable-backend:4.0.0@sha256:f015f18b6217c1879bee6409eb3ce33e889518a39fc4a1724cd1721dcdb6e084
     container_name: homelable-backend
     restart: always
     environment:
