@@ -9,7 +9,7 @@ services:
       - xpeng-solver-debug:/data/debug
 
   xpeng-renew:
-    image: ghcr.io/xpengtoolkit/xpeng-renew:0.1.24@sha256:89739785d484f719f70cf7c68f3def5f2ddbc8aa7e9d6a2dc1cbf96b7d4a50a5
+    image: ghcr.io/xpengtoolkit/xpeng-renew:0.1.25@sha256:a0db0e967fbb77568180637e2f750fc537d0ce5c080ac84c709e9bdfba763801
     restart: unless-stopped
     depends_on:
       - xpeng-slider-solver
