@@ -22,7 +22,7 @@ volumes:
 
 services:
   grimmory:
-    image: grimmory/grimmory:v3.6.0@sha256:d410bb532922f0487af68e3d8f120906411d746d4b6b8e0b7e7811783f286f77
+    image: grimmory/grimmory:v3.7.0@sha256:aab055e8fe7ab34d5821b7ab3ad7b2b118f9aa8dfdd7e74764f9ea3aa35cc241
     container_name: grimmory
     networks: [ internal, proxy ]
     restart: unless-stopped
