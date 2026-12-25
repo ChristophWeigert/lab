@@ -6,7 +6,7 @@ networks:
 services:
   unifi-network-mcp:
     container_name: unifi-network-mcp
-    image: ghcr.io/sirkirby/unifi-network-mcp:0.63.0@sha256:d5a113c1b59068f8eea0bf78a63902c9e2f93e3a865d218ad65e164d01cb83b2
+    image: ghcr.io/sirkirby/unifi-network-mcp:0.64.0@sha256:295d69498b200615f5516ba97eb81ebe51ac25ed9ba07c9b915d0aab8e3963cf
     networks:
       - proxy
     environment:
