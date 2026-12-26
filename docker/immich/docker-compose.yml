@@ -17,6 +17,7 @@ services:
       - immich_profile:/usr/src/app/upload/profile
       - immich_library:/usr/src/app/upload/library
       - immich_backups:/usr/src/app/upload/backups
+      - server-cache:/cache
       - /etc/localtime:/etc/localtime:ro
     networks:
       - immich
@@ -79,7 +80,8 @@ services:
 
   database:
     container_name: immich_postgres
-    image: ghcr.io/immich-app/postgres:18-vectorchord0.5.3@sha256:828081a755d3911a2d94f0a2be9f98570c07d52cf080fd310a9d6e4b83b73aa5
+    # -upgrade migrates Postgres 18 to 19 on first start; switch to the tag without it afterwards.
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade@sha256:2f889bba4bae8f4dea738d6211339cd062a9ff59793d8eeafc820e2874c4d5ed
     networks:
       - immich
     environment:
@@ -94,6 +96,7 @@ services:
 volumes:
   pgdata:
   model-cache:
+  server-cache:
   immich_upload:
     driver_opts:
       type: "nfs"
