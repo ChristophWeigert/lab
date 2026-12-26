@@ -14,7 +14,7 @@ networks:
 
 services:
   yuvomi:
-    image: ghcr.io/ulsklyc/yuvomi:2.101.1@sha256:9dd5d4a54eecacbfc528b03034e29d5ce080450a661b8fcd419d3eb70881268e
+    image: ghcr.io/ulsklyc/yuvomi:2.102.0@sha256:08c58894a14e2317e92c479e1d009c30bad5e486f62687716cea1676558c305f
     container_name: yuvomi
     restart: always
     volumes:
