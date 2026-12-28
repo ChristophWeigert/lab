@@ -93,6 +93,30 @@
       ],
       sourceUrl: 'https://github.com/morpheus65535/bazarr',
     },
+    // Upstream tags add a build number (`v7.1.2.11103`); the optional groups keep image tags unchanged
+    // but let the release notes match.
+    {
+      matchPackageNames: [
+        'ghcr.io/linuxserver/radarr',
+      ],
+      sourceUrl: 'https://github.com/Radarr/Radarr',
+      extractVersion: '^v?(?<version>\\d+\\.\\d+\\.\\d+)(?:\\.\\d+)?$',
+    },
+    {
+      matchPackageNames: [
+        'ghcr.io/linuxserver/prowlarr',
+      ],
+      sourceUrl: 'https://github.com/Prowlarr/Prowlarr',
+      extractVersion: '^v?(?<version>\\d+\\.\\d+\\.\\d+)(?:\\.\\d+)?$',
+    },
+    // Release notes can exceed GitHub's PR body limit and get truncated: link the full releases.
+    {
+      matchPackageNames: [
+        'codewithcj/sparkyfitness',
+        'codewithcj/sparkyfitness_server',
+      ],
+      changelogUrl: 'https://github.com/CodeWithCJ/SparkyFitness/releases',
+    },
     // The X.Y.0 GitHub release is only a link; the full notes and breaking changes are on the site.
     {
       matchPackageNames: [
