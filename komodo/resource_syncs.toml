@@ -1,5 +1,6 @@
 # This sync reads every *.toml in komodo/ from the shared Repo "lab" (main).
-# delete stays off: resources missing from these files are left alone.
+# delete is on: anything in Komodo that is missing from these files is deleted on sync, including resources created in the UI.
+# A running stack is taken down first (docker compose down); its volumes and Komodo Variables stay.
 # Secrets never go here: environments only reference Komodo Variables as [[NAME]].
 # Fields left out reset to Komodo defaults on sync, so change config here, not in the UI.
 # Exception: this sync is busy while it runs and can't update its own entry; mirror edits to this block in the UI.
@@ -10,4 +11,4 @@ name = "komodo"
 [resource_sync.config]
 linked_repo = "lab"
 resource_path = ["komodo"]
-delete = false
+delete = true
