@@ -350,7 +350,7 @@ services:
     networks: [ arrs, proxy ]
     # one-shot sync job: exits 0 when done, so only retry real failures
     restart: on-failure:3
-    image: ghcr.io/raydak-labs/configarr:1.44.3@sha256:81d7604f0114a662ab9a5184b76812d22ce421c537abb47b3966f9c2a0f0b96f
+    image: ghcr.io/raydak-labs/configarr:1.45.0@sha256:6df9b909f174c0ecfa0670b42372332db9c06115c457343c67398826aaa32180
     container_name: configarr
     volumes:
       # config dir only: a volume on /app hid the image's code behind a
