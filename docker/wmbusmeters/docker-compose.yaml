@@ -10,6 +10,11 @@ services:
     restart: always
     labels:
       autoheal: "true"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
     healthcheck:
       # wmbusmeters keeps running without a dongle, so check the serial port is open
       test: ['CMD-SHELL', 'ls -l /proc/[0-9]*/fd 2>/dev/null | grep -q ttyACM']
