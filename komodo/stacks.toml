@@ -466,6 +466,20 @@ EXTERNAL_DOMAIN=[[EXTERNAL_DOMAIN]]
 """
 
 [[stack]]
+name = "tubeshelf"
+[stack.config]
+server = "docker-vm"
+auto_pull = false
+linked_repo = "lab"
+webhook_enabled = false
+run_directory = "docker/tubeshelf"
+file_paths = ["docker-compose.yaml"]
+env_file_path = "stack.env"
+environment = """
+DOMAIN=[[DOMAIN]]
+"""
+
+[[stack]]
 name = "unifi-mcp"
 [stack.config]
 server = "docker-vm"

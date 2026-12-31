@@ -1,0 +1,37 @@
+---
+networks:
+  proxy:
+    external: true
+
+volumes:
+  tubeshelf_data:
+
+services:
+  tubeshelf:
+    image: ghcr.io/samumatic/tubeshelf:v2.1.1@sha256:a54d12ad860b6062e55276c9bb50ae767625aff0dca8c6689591e78e388aab01
+    container_name: tubeshelf
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TUBESHELF_URL: https://tubeshelf.$DOMAIN
+      # Count wrong passwords per visitor instead of for everyone behind Traefik.
+      TRUST_PROXY_HEADERS: "1"
+    volumes:
+      - tubeshelf_data:/app/data
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.tubeshelf.entrypoints: "websecure"
+      traefik.http.routers.tubeshelf.rule: "Host(`tubeshelf.$DOMAIN`)"
+      traefik.http.routers.tubeshelf.tls: "true"
+      traefik.http.routers.tubeshelf.tls.certresolver: "production"
+      traefik.http.routers.tubeshelf.tls.domains[0].main: "$DOMAIN"
+      traefik.http.routers.tubeshelf.tls.domains[0].sans: "*.$DOMAIN"
+      traefik.http.services.tubeshelf.loadbalancer.server.port: "3000"
+      homepage.group: Media Hub
+      homepage.weight: 40
+      homepage.name: TubeShelf
+      homepage.icon: youtube
+      homepage.href: https://tubeshelf.$DOMAIN
+      homepage.description: YouTube subscriptions
