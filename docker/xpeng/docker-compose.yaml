@@ -1,6 +1,6 @@
 services:
   xpeng-slider-solver:
-    image: ghcr.io/xpengtoolkit/xpeng-slider-solver:0.1.2@sha256:2e02ca5f7beb5c497894f01ac61be662103b5450aa0845fcec02f86357ab2a12
+    image: ghcr.io/xpengtoolkit/xpeng-slider-solver:0.1.4@sha256:8edbd3f414f9a9611f2d9b89914969b853e4c5d296f488866b128719d102bd2b
     restart: unless-stopped
     environment:
       SOLVER_TOKEN: ${SOLVER_TOKEN:?set SOLVER_TOKEN}
